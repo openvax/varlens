@@ -106,11 +106,33 @@ def test_primary_intronic_annotation_retains_protein_changing_candidates():
     assert "Unresolved:" in frame.effect_candidates.iloc[0]
 
 
+_CHR22_GRCH37_LENGTH = 51304566
+# 0-based start offsets and GRCh37 chr22 reference windows surrounding the
+# variants in tests/data/CELSR1/vcfs/vcf_1.vcf.
+_CHR22_CONTEXT_WINDOWS = (
+    (21829542, b"TGTCCAACATGATAGTGACCAGGGA"),
+    (46931047, b"ACACGCTGGTGGAGGAGCTCATGGGGG"),
+    (50636205, b"AGCCCGTTGCCCATCCCTGCGGGGC"),
+    (50875920, b"TCCCTCCCTCCCAGGCCTTCTCTGA"),
+)
+
+
+def _write_sparse_chr22_fasta(path):
+    seq = bytearray(b"N" * _CHR22_GRCH37_LENGTH)
+    for start, bases in _CHR22_CONTEXT_WINDOWS:
+        seq[start : start + len(bases)] = bases
+    with open(path, "wb") as handle:
+        handle.write(b">22 dna:chromosome chromosome:GRCh37:22:1:51304566:1 REF\n")
+        handle.write(seq)
+        handle.write(b"\n")
+
+
 @pytest.mark.ensembl
 def test_context(tmp_path):
-    # pyfaidx writes an index beside the FASTA; keep fixtures read-only.
+    # Generate a sparse chr22 FASTA in tmp_path so pyfaidx writes its .fai
+    # index there and we do not need to commit a 51 MB chromosome FASTA.
     reference_fasta = tmp_path / "chr22.fa"
-    shutil.copyfile(data_path("chr22.no_line_wrap.fa"), reference_fasta)
+    _write_sparse_chr22_fasta(reference_fasta)
     result = run(
         [
             data_path("CELSR1/vcfs/vcf_1.vcf"),
