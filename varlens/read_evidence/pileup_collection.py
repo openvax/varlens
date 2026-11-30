@@ -10,9 +10,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Multi-locus pileup container for grouping and summarizing read support."""
+
 from __future__ import annotations
 
-from collections import namedtuple, defaultdict, OrderedDict
+from collections import namedtuple, defaultdict
 from collections.abc import Iterable
 import logging
 import itertools
@@ -26,29 +28,74 @@ from pysam import Samfile
 from ..locus import Locus, normalize_contig, chromosome_name_map
 from . import Pileup, PileupElement, alignment_key, read_key
 
+logger = logging.getLogger(__name__)
+
 MatchingEvidence = namedtuple("MatchingEvidence", "ref alt other")
 
-class PileupCollection(object):
+
+def _iter_single_base_loci(loci, normalized_contig_names):
+    """Yield single-base loci in sorted genomic order for localized BAM access."""
+    return itertools.chain.from_iterable(
+        (Locus.from_interbase_coordinates(locus_interval.contig, pos)
+         if normalized_contig_names else
+         Locus(locus_interval.contig, pos, pos + 1)
+         for pos in locus_interval.pileup_positions)
+        for locus_interval in sorted(loci))
+
+
+def _populate_locus_pileup(pysam_samfile, chromosome, locus, result):
+    """Fetch pysam pileup reads for one single-base ``locus`` into ``result``."""
+    # Keep quality and mate filtering in PileupCollection.filter;
+    # current pysam otherwise drops low-quality/overlapping bases.
+    columns = pysam_samfile.pileup(
+        chromosome,
+        locus.position,
+        locus.position + 1,  # exclusive, 0-indexed
+        truncate=True,
+        stepper="nofilter",
+        min_base_quality=0,
+        ignore_overlaps=False,
+        ignore_orphans=False,
+        max_depth=2**31 - 1)
+    try:
+        column = next(columns)
+    except StopIteration:
+        # No reads align to this locus.
+        return
+
+    # Storing column.pileups before exhausting columns is required because
+    # advancing the iterator invalidates the previous column.
+    pileups = column.pileups
+    if list(columns):
+        raise RuntimeError(
+            "Expected at most one truncated pileup column at %s" % locus
+        )
+    for pileup_read in pileups:
+        if not pileup_read.is_refskip:
+            element = PileupElement.from_pysam_alignment(locus, pileup_read)
+            result.pileups[locus].append(element)
+
+
+class PileupCollection:
     '''
     A collection of Pileup instances for some loci.
 
     Attributes
     ----------
-    pileups (optional) : dict of Locus -> Pileup
+    pileups : dict of Locus to Pileup, optional
         A map from 1-base Locus instances to the Pileup at that locus.
 
-    parent (optional) : PileupCollection
+    parent : PileupCollection, optional
         For PileupCollection instances that are derived (e.g. by filtering)
         from another instance, this attribute tracks the parent instance.
 
-    normalized_contig_names (optional) : bool
+    normalized_contig_names : bool, optional
         Allow normalized aliases when looking up loci. Derived collections
         inherit this setting from their parent.
     '''
+
     def __init__(self, pileups=None, parent=None, normalized_contig_names=True):
-        '''
-        Construct a new PileupCollection.
-        '''
+        '''Construct a new PileupCollection.'''
         if pileups is None:
             pileups = {}
         self.pileups = pileups
@@ -80,7 +127,7 @@ class PileupCollection(object):
 
     def at(self, *loci):
         '''
-        Return a new PileupCollection instance including only pileups for 
+        Return a new PileupCollection instance including only pileups for
         the specified loci.
         '''
         loci = [to_locus(obj) for obj in loci]
@@ -89,14 +136,13 @@ class PileupCollection(object):
             for position in locus.pileup_positions:
                 single_position_loci.append(
                     self._single_base_locus(locus, position))
-        pileups = dict(
-            (locus, self.pileups[locus]) for locus in single_position_loci)
+        pileups = {
+            locus: self.pileups[locus] for locus in single_position_loci
+        }
         return PileupCollection(pileups, self)
 
     def loci(self):
-        '''
-        Returns the loci included in this instance.
-        '''
+        '''Return the loci included in this instance.'''
         return list(self.pileups)
 
     def reads(self):
@@ -105,19 +151,17 @@ class PileupCollection(object):
         that overlaps at least one of the included loci.
 
         Since SAM (and pysam) have no real notion of a "read", the returned
-        instances are actually pysam.AlignedSegment instances, (i.e. 
+        instances are actually pysam.AlignedSegment instances, (i.e.
         alignments). However, only one alignment will be returned by this
         method per read.
-        
+
         Returns
         -------
-        List of pysam.AlignedSegment instances. If a particular read has more
-        than one alignment in this PileupCollection (e.g. one primary and one
-        secondary), then the alignment returned is the one with the highest
-        mapping quality.
+        list of pysam.AlignedSegment
+            If a particular read has more than one alignment in this
+            PileupCollection (e.g. one primary and one secondary), then the
+            alignment returned is the one with the highest mapping quality.
         '''
-        # TODO: Optimize this.
-
         def alignment_precedence(pysam_alignment_record):
             return pysam_alignment_record.mapping_quality
 
@@ -132,9 +176,7 @@ class PileupCollection(object):
         return list(result.values())
 
     def num_reads(self):
-        '''
-        Returns the number of reads in this PileupCollection.
-        '''
+        '''Return the number of reads in this PileupCollection.'''
         return len(self.reads())
 
     def read_attribute(self, attribute):
@@ -143,17 +185,33 @@ class PileupCollection(object):
 
         Parameters
         ----------
-        attribute : string
-            Attribute to query. See `PileupCollection.read_attributes` for
+        attribute : str
+            Attribute to query. See ``PileupCollection.read_attributes`` for
             possible attributes.
 
         Returns
         -------
-        pandas.Series instance giving values for the attribute in each read.
-        The order of reads is fixed, so multiple calls to this function will
-        return corresponding values. 
+        pandas.Series
+            Values for the attribute in each read. The order of reads is fixed,
+            so multiple calls to this function return corresponding values.
         '''
         return self.read_attributes([attribute])[attribute]
+
+    @staticmethod
+    def _collect_tag_columns(reads, include):
+        """Extract sorted ``TAG_<key>`` columns across ``reads``."""
+        if not reads:
+            return [], {}
+        tag_dicts = [dict(x.get_tags()) for x in reads]
+        tag_keys = set.union(*(set(item.keys()) for item in tag_dicts))
+        possible_names = []
+        columns = {}
+        for tag_key in sorted(tag_keys):
+            column_name = "TAG_%s" % tag_key
+            possible_names.append(column_name)
+            if include(column_name):
+                columns[column_name] = [d.get(tag_key) for d in tag_dicts]
+        return possible_names, columns
 
     def read_attributes(self, attributes=None):
         '''
@@ -207,50 +265,40 @@ class PileupCollection(object):
 
         Parameters
         ----------
-        attributes (optional): list of strings
+        attributes : list of str, optional
             List of columns to include. If unspecified, all columns are
             included in the result.
 
         Returns
         -------
-        pandas.DataFrame of read attributes.
-
+        pandas.DataFrame
+            Read attributes table.
         '''
         def include(attribute):
             return attributes is None or attribute in attributes
 
         reads = self.reads()
-
         possible_column_names = list(PileupCollection._READ_ATTRIBUTE_NAMES)
-        result = OrderedDict(
-            (name, [getattr(read, name) for read in reads])
+        result = {
+            name: [getattr(read, name) for read in reads]
             for name in PileupCollection._READ_ATTRIBUTE_NAMES
-            if include(name))
+            if include(name)
+        }
 
-        # Add tag columns.
-        if reads:
-            tag_dicts = [dict(x.get_tags()) for x in reads]
-            tag_keys = set.union(
-                *[set(item.keys()) for item in tag_dicts])
-            for tag_key in sorted(tag_keys):
-                column_name = "TAG_%s" % tag_key
-                possible_column_names.append(column_name)
-                if include(column_name):
-                    result[column_name] = [d.get(tag_key) for d in tag_dicts]
+        tag_names, tag_columns = self._collect_tag_columns(reads, include)
+        possible_column_names.extend(tag_names)
+        result.update(tag_columns)
 
-        # Lastly, we include the underlying pysam alignment record.
         possible_column_names.append("pysam_alignment_record")
         if include("pysam_alignment_record"):
             result["pysam_alignment_record"] = reads
 
-        # If particular attributes were requested, check that they're here.
         if attributes is not None:
             for attribute in attributes:
                 if attribute not in result:
                     raise ValueError(
                         "No such attribute: %s. Valid attributes are: %s"
                         % (attribute, " ".join(possible_column_names)))
-            assert set(attributes) == set(result)
 
         return pandas.DataFrame(result)
 
@@ -260,6 +308,42 @@ class PileupCollection(object):
         match = re.match(r"\s+\*\s*(\w+)\s*", line)
         if match:
             _READ_ATTRIBUTE_NAMES.append(match.groups()[0])
+
+    def _map_reads_to_alleles_nonempty(self, locus):
+        """Build ``(loci, alignment_key -> phased allele)`` for a >=1-base locus."""
+        read_to_allele = None
+        loci = []
+        for position in locus.positions:
+            base_position = self._single_base_locus(locus, position)
+            loci.append(base_position)
+            new_read_to_allele = {}
+            for element in self.pileups[base_position]:
+                allele_prefix = ""
+                key = alignment_key(element.alignment)
+                if read_to_allele is not None:
+                    try:
+                        allele_prefix = read_to_allele[key]
+                    except KeyError:
+                        continue
+                new_read_to_allele[key] = allele_prefix + element.bases
+            read_to_allele = new_read_to_allele
+        return loci, read_to_allele
+
+    def _map_reads_to_alleles_insertion(self, locus):
+        """Build ``(loci, alignment_key -> inserted bases)`` for a 0-base locus."""
+        position_before = self._single_base_locus(locus, locus.pileup_positions.start)
+        read_to_allele = {}
+        for element in self.pileups[position_before]:
+            if not element.bases:
+                continue
+            allele = element.bases[1:]
+            # Reference support requires an observed right flank.
+            if not allele and not any(
+                    start <= locus.start < end
+                    for start, end in element.alignment.get_blocks()):
+                continue
+            read_to_allele[alignment_key(element.alignment)] = allele
+        return [position_before], read_to_allele
 
     def group_by_allele(self, locus):
         '''
@@ -281,7 +365,7 @@ class PileupCollection(object):
         "GCC", but not "GTT". That is, the bases in each allele are phased. For
         this reason, only reads that overlap the entire locus are included.
 
-        If the locus is an empty interval (e.g. [5,5) ), then the alleles
+        If the locus is an empty interval (e.g. [5,5)), then the alleles
         consist only of inserted bases. In this example, only bases inserted
         between reference positions 4 and 5 (zero-based) would be included.
         An insertion after position 5 uses [6,6). In the previous example, the allele
@@ -296,64 +380,34 @@ class PileupCollection(object):
 
         Returns
         -------
-        A dict of string -> PileupCollection. The keys are nucleotide strings
-        giving the bases sequenced at the locus, and the values are
-        PileupCollection instances of the alignments that support that allele.
-
+        dict of str to PileupCollection
+            Keys are nucleotide strings giving the bases sequenced at the
+            locus, sorted by supporting read count descending (ties broken
+            lexicographically).
         '''
         locus = to_locus(locus)
-        read_to_allele = None
-        loci = []
         if locus.positions:
-            # Our locus includes at least one reference base.
-            for position in locus.positions:
-                base_position = self._single_base_locus(locus, position)
-                loci.append(base_position)
-                new_read_to_allele = {}
-                for element in self.pileups[base_position]:
-                    allele_prefix = ""
-                    key = alignment_key(element.alignment)
-                    if read_to_allele is not None:
-                        try:
-                            allele_prefix = read_to_allele[key]
-                        except KeyError:
-                            continue
-                    allele = allele_prefix + element.bases
-                    new_read_to_allele[key] = allele
-                read_to_allele = new_read_to_allele
+            loci, read_to_allele = self._map_reads_to_alleles_nonempty(locus)
         else:
-            # Our locus is between reference bases.
-            position_before = self._single_base_locus(locus, locus.pileup_positions.start)
-            loci.append(position_before)
-            read_to_allele = {}
-            for element in self.pileups[position_before]:
-                if not element.bases:
-                    continue
-                allele = element.bases[1:]
-                # Reference support requires an observed right flank.
-                if not allele and not any(
-                        start <= locus.start < end
-                        for start, end in element.alignment.get_blocks()):
-                    continue
-                read_to_allele[alignment_key(element.alignment)] = allele
+            loci, read_to_allele = self._map_reads_to_alleles_insertion(locus)
 
         split = defaultdict(lambda: PileupCollection(pileups={}, parent=self))
-        for locus in loci:
-            pileup = self.pileups[locus]
+        for base_locus in loci:
+            pileup = self.pileups[base_locus]
             for e in pileup.elements:
-                key = read_to_allele.get(alignment_key(e.alignment))
-                if key is not None:
-                    if locus in split[key].pileups:
-                        split[key].pileups[locus].append(e)
+                allele = read_to_allele.get(alignment_key(e.alignment))
+                if allele is not None:
+                    if base_locus in split[allele].pileups:
+                        split[allele].pileups[base_locus].append(e)
                     else:
-                        split[key].pileups[locus] = Pileup(locus, [e])
+                        split[allele].pileups[base_locus] = Pileup(base_locus, [e])
 
-        # Sort by number of reads (descending). Break ties with the
-        # lexicographic ordering of the allele string.
+        # Sort by number of reads (descending), breaking ties lexicographically.
         def sorter(pair):
             (allele, pileup_collection) = pair
             return (-1 * pileup_collection.num_reads(), allele)
-        return OrderedDict(sorted(split.items(), key=sorter))
+
+        return dict(sorted(split.items(), key=sorter))
 
     def allele_summary(self, locus, score=lambda x: x.num_reads()):
         '''
@@ -361,20 +415,21 @@ class PileupCollection(object):
         present at a locus. Applies a score function to the PileupCollection
         associated with each allele.
 
-        See also `PileupCollection.group_by_allele`.
+        See also ``PileupCollection.group_by_allele``.
 
         Parameters
         ----------
         locus : Locus
             The reference locus, encompassing 0 or more bases.
 
-        score (optional) : PileupCollection -> object
-            Function to apply to summarize the evidence for each allele.
-            Default: count number of reads.
+        score : callable, optional
+            Function applied to each allele's `PileupCollection`.
+            Defaults to counting the number of supporting reads.
 
         Returns
         -------
-        List of (allele, score) pairs.
+        list of tuple
+            List of ``(allele, score)`` pairs.
         '''
         locus = to_locus(locus)
         return [
@@ -384,34 +439,39 @@ class PileupCollection(object):
 
     def group_by_match(self, variant):
         '''
-        Given a variant, split the PileupCollection based on whether it the
+        Given a variant, split the PileupCollection based on whether the
         data supports the reference allele, the alternate allele, or neither.
 
         Parameters
         ----------
-        variant : Variant
-            The variant. Must have fields 'locus', 'ref', and 'alt'.
+        variant : varcode.Variant
+            The variant. Must have fields ``ref`` and ``alt``.
 
         Returns
         -------
-        A MatchingEvidence named tuple with fields (ref, alt, other),
-        each of which is a string -> PileupCollection dict mapping alleles
-        to the PileupCollection of evidence supporting them.
+        MatchingEvidence
+            Named tuple with fields ``(ref, alt, other)``, each a ``dict``
+            mapping allele strings to the `PileupCollection` supporting
+            them.
         '''
         locus = to_locus(variant)
         if len(variant.ref) != len(locus.positions):
-            logging.warning(
-                "Ref is length %d but locus has %d bases in variant: %s" %
-                (len(variant.ref), len(locus.positions), str(variant)))
+            logger.warning(
+                "Ref is length %d but locus has %d bases in variant: %s",
+                len(variant.ref),
+                len(locus.positions),
+                variant,
+            )
 
         alleles_dict = self.group_by_allele(locus)
         single_base_loci = [
             self._single_base_locus(locus, position)
             for position in locus.positions
         ]
-        empty_pileups = dict(
-            (locus, Pileup(locus=locus, elements=[]))
-            for locus in single_base_loci)
+        empty_pileups = {
+            base_locus: Pileup(locus=base_locus, elements=[])
+            for base_locus in single_base_loci
+        }
         empty_collection = PileupCollection(pileups=empty_pileups, parent=self)
 
         ref = {variant.ref: alleles_dict.pop(variant.ref, empty_collection)}
@@ -426,23 +486,22 @@ class PileupCollection(object):
         Convenience method to summarize the evidence for and against a variant
         using a user-specified score function.
 
-        See also `PileupCollection.group_by_match`.
+        See also ``PileupCollection.group_by_match``.
 
         Parameters
         ----------
-        variant : Variant
-            The variant. Must have fields 'locus', 'ref', and 'alt'.
+        variant : varcode.Variant
+            The variant. Must have fields ``ref`` and ``alt``.
 
-        score (optional) : PileupCollection -> object
-            Function to apply to summarize the evidence for each allele.
-            Default: count number of reads.
+        score : callable, optional
+            Function applied to each `PileupCollection`. Defaults to
+            counting the number of supporting reads.
 
         Returns
         -------
-        List of (allele, score) pairs. This list will always have at least two
-        elements. The first pair in the list is the reference allele. The
-        second pair is the alternate. The subsequent items give the "third"
-        alleles (neither ref nor alt), if any.
+        list of tuple
+            List of ``(allele, score)`` pairs with reference first, alternate
+            second, and any other alleles following.
         '''
         split = self.group_by_match(variant)
 
@@ -474,34 +533,29 @@ class PileupCollection(object):
 
         Parameters
         ----------
-        drop_duplicates (optional, default False) : boolean
-            Remove alignments with the is_duplicate flag.
+        drop_duplicates : bool, default False
+            Remove alignments with the ``is_duplicate`` flag.
 
-        drop_improper_mate_pairs (optional, default False) : boolean
-            Retain only alignments that have mapped mate pairs, where one
-            alignment in the pair is on the forward strand and the other
-            is on the reverse.
+        drop_improper_mate_pairs : bool, default False
+            Retain only alignments that have ``is_proper_pair`` set.
 
-        min_mapping_quality (optional) : int
+        min_mapping_quality : int, optional
             If specified, retain only alignments with mapping quality >= the
             specified threshold.
 
-        min_base_quality (optional) : int
+        min_base_quality : int, optional
             If specified, retain only pileup elements where the base quality
             for the bases aligning to the pileup's locus are >= the specified
             threshold.
 
-        filters (optional) : list of PileupElement -> bool functions
-            User-specified filter functions to apply. This will be called on 
-            each PileupElement, and should return True if the element should
-            be retained.
+        filters : list of callable, optional
+            User-specified predicates called on each `PileupElement`.
 
         Returns
         -------
-        A new PileupCollection that includes the subset of the pileup elements
-        matching all the specified filters.
+        PileupCollection
+            New collection containing only elements matching all filters.
         '''
-
         filters = list(filters or [])
         if drop_duplicates:
             filters.append(lambda e: not e.alignment.is_duplicate)
@@ -513,10 +567,10 @@ class PileupCollection(object):
         if min_base_quality is not None:
             filters.append(
                 lambda e: e.min_base_quality >= min_base_quality)
-        pileups = OrderedDict(
-            (locus, pileup.filter(filters))
-            for (locus, pileup)
-            in self.pileups.items())
+        pileups = {
+            locus: pileup.filter(filters)
+            for (locus, pileup) in self.pileups.items()
+        }
         return PileupCollection(pileups=pileups, parent=self)
 
     def merge(self, *others):
@@ -544,24 +598,23 @@ class PileupCollection(object):
 
         Parameters
         ----------
-        pysam_samfile : ``pysam.Samfile`` instance, or filename string
-            to a BAM file. The BAM file must be indexed.
+        pysam_samfile : pysam.Samfile or str or os.PathLike
+            Open BAM handle or path to an indexed BAM file.
 
-        loci : list of Locus instances
+        loci : iterable of Locus
             Loci to collect pileups for.
 
-        normalized_contig_names : bool
+        normalized_contig_names : bool, default True
             If true, normalize contig names and map aliases to BAM references.
             If false, preserve the supplied Locus contig names exactly.
 
         Returns
         -------
-        PileupCollection instance containing pileups for the specified loci.
-        All alignments in the BAM file are included (e.g. duplicate reads,
-        secondary alignments, etc.). See `PileupCollection.filter` if these
-        need to be removed. 
+        PileupCollection
+            Pileups for the specified loci including all alignments (duplicates,
+            secondary alignments, etc.). Use `PileupCollection.filter` to
+            filter alignments.
         '''
-
         loci = [to_locus(obj) for obj in loci]
 
         close_on_completion = False
@@ -570,65 +623,29 @@ class PileupCollection(object):
             close_on_completion = True
 
         try:
-            # Map from pyensembl normalized chromosome names used in Variant to
-            # the names used in the BAM file.
-            if normalized_contig_names:
-                name_map = chromosome_name_map(pysam_samfile.references)
-            else:
-                name_map = None
-
+            name_map = (
+                chromosome_name_map(pysam_samfile.references)
+                if normalized_contig_names else None
+            )
             result = PileupCollection(
                 {}, normalized_contig_names=normalized_contig_names)
 
-            # Optimization: we sort variants so our BAM reads are localized.
-            locus_iterator = itertools.chain.from_iterable(
-                (Locus.from_interbase_coordinates(locus_interval.contig, pos)
-                    if normalized_contig_names else
-                    Locus(locus_interval.contig, pos, pos + 1)
-                    for pos
-                    in locus_interval.pileup_positions)
-                for locus_interval in sorted(loci))
-            for locus in locus_iterator:
+            for locus in _iter_single_base_loci(loci, normalized_contig_names):
                 result.pileups[locus] = Pileup(locus, [])
                 if name_map is not None:
                     try:
                         chromosome = name_map[locus.contig]
                     except KeyError:
-                        logging.warning("No such contig in bam: %s" % locus.contig)
+                        logger.warning("No such contig in bam: %s", locus.contig)
                         continue
                 else:
                     chromosome = locus.contig
-                # Keep quality and mate filtering in PileupCollection.filter;
-                # current pysam otherwise drops low-quality/overlapping bases.
-                columns = pysam_samfile.pileup(
-                    chromosome,
-                    locus.position,
-                    locus.position + 1,  # exclusive, 0-indexed
-                    truncate=True,
-                    stepper="nofilter",
-                    min_base_quality=0,
-                    ignore_overlaps=False,
-                    ignore_orphans=False,
-                    max_depth=2**31 - 1)
-                try:
-                    column = next(columns)
-                except StopIteration:
-                    # No reads align to this locus.
-                    continue
-
-                # Note that storing the pileups here is necessary, since the
-                # subsequent assertion will invalidate our column.
-                pileups = column.pileups
-                assert list(columns) == []  # column is invalid after this.
-                for pileup_read in pileups:
-                    if not pileup_read.is_refskip:
-                        element = PileupElement.from_pysam_alignment(
-                            locus, pileup_read)
-                        result.pileups[locus].append(element)
+                _populate_locus_pileup(pysam_samfile, chromosome, locus, result)
             return result
         finally:
             if close_on_completion:
                 pysam_samfile.close()
+
 
 def to_locus(variant_or_locus):
     """Return the half-open reference interval for a Variant or Locus.

@@ -47,6 +47,8 @@ from .arguments import (
 from .help import HelpArgumentParser, enable_argcomplete
 from ..errors import input_errors
 
+logger = logging.getLogger(__name__)
+
 
 def configure_parser(parser):
     """Add ``allele-support`` arguments to ``parser``."""
@@ -91,7 +93,7 @@ def run_parsed(args, active_parser=parser):
         else:
             active_parser.error("No genomic loci or variants specified.")
 
-    logging.info("Loaded %d genomic loci." % len(loci))
+    logger.info("Loaded %d genomic loci.", len(loci))
 
     read_sources = reads_util.load_from_args(args)
 

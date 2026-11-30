@@ -10,37 +10,44 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from collections import OrderedDict
+"""Ordered collection of `PileupElement` records at a single genomic base."""
 
-class Pileup(object):
+
+class Pileup:
     '''
     A Pileup is a collection of PileupElement instances at a particular locus.
 
     Attributes
     ----------
-    locus : Varcode.Locus
+    locus : varlens.locus.Locus
         The reference locus. Must be length 1, i.e. a single base.
 
-    elements : OrderedDict of PileupElement instances
-        This is logically and ordered set, which we implement as an OrderedDict
-        with all values mapping to None.
+    elements : dict of PileupElement to None
+        Logically an ordered set implemented as an insertion-ordered ``dict``
+        with all values mapping to ``None``.
     '''
+
     def __init__(self, locus, elements):
         '''
         Construct a new Pileup.
 
         Parameters
         ----------
-        locus : Varcode.Locus
+        locus : varlens.locus.Locus
             The reference locus. Must be length 1, i.e. a single base.
 
         elements : iterable of PileupElement
-            The pileup elements. The locus field of these instances must 
+            The pileup elements. The locus field of these instances must
             match the locus parameter.
         '''
         self.locus = locus
-        self.elements = OrderedDict((e, None) for e in elements)
-        assert all(e.locus == self.locus for e in self.elements)
+        self.elements = {e: None for e in elements}
+        for e in self.elements:
+            if e.locus != self.locus:
+                raise ValueError(
+                    "Element locus (%s) != Pileup locus (%s)"
+                    % (e.locus, self.locus)
+                )
 
     def __iter__(self):
         return iter(self.elements)
@@ -53,16 +60,20 @@ class Pileup(object):
         Append a PileupElement to this Pileup. If an identical PileupElement is
         already part of this Pileup, do nothing.
         '''
-        assert element.locus == self.locus, (
-            "Element locus (%s) != Pileup locus (%s)"
-            % (element.locus, self.locus))
+        if element.locus != self.locus:
+            raise ValueError(
+                "Element locus (%s) != Pileup locus (%s)"
+                % (element.locus, self.locus)
+            )
         self.elements[element] = None
 
     def update(self, other):
-        '''
-        Add all pileup elements from other into self.
-        '''
-        assert self.locus == other.locus
+        '''Add all pileup elements from ``other`` into ``self``.'''
+        if self.locus != other.locus:
+            raise ValueError(
+                "Other Pileup locus (%s) != Pileup locus (%s)"
+                % (other.locus, self.locus)
+            )
         self.elements.update(other.elements)
 
     def filter(self, filters):
@@ -72,9 +83,9 @@ class Pileup(object):
 
         Parameters
         ----------
-        filters : list of PileupElement -> bool callables
-            A PileupUp element is retained if all filters return True when
-            called on it.
+        filters : list of callable
+            Predicates taking a `PileupElement` and returning bool.
+            A PileupElement is retained if all filters return True.
         '''
         new_elements = [
             e for e in self.elements

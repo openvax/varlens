@@ -74,11 +74,11 @@ jobs:
           cache: pip
           cache-dependency-path: |
             pyproject.toml
-            requirements-openvax.txt
+            .github/requirements-openvax.txt
       - name: Resolve the editable checkout with the shared OpenVax stack
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e '.[test,fusion]' -r requirements-openvax.txt
+          python -m pip install -e '.[test,fusion]' -r .github/requirements-openvax.txt
           python -m pip check
       - name: Test metadata and Varlens
         run: ./test.sh -m 'not ensembl and not netmhcpan'

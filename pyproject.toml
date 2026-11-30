@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "varlens"
 dynamic = ["version"]
 description = "commandline manipulation of genomic variants and NGS reads"
-readme = {file = "README.rst", content-type = "text/x-rst"}
+readme = "README.md"
 requires-python = ">=3.11"
 authors = [{name = "Tim O'Donnell", email = "timodonnell@gmail.com"}]
 license = "Apache-2.0"
@@ -49,6 +49,8 @@ docs = [
 
 [project.urls]
 Homepage = "https://github.com/openvax/varlens"
+Documentation = "https://openvax.github.io/varlens/"
+"Bug Tracker" = "https://github.com/openvax/varlens/issues"
 
 [project.scripts]
 varlens = "varlens.commands.main:run"
