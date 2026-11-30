@@ -136,3 +136,30 @@ def test_pileup_collection_filter_does_not_mutate_filters():
             drop_improper_mate_pairs=True,
             min_mapping_quality=10,
             min_base_quality=10).allele_summary(locus))
+
+
+def test_read_source_and_load_bam_do_not_share_default_filters():
+    import inspect
+    from varlens import reads_util
+    from varlens.read_source import ReadSource
+
+    assert inspect.signature(ReadSource.__init__).parameters["read_filters"].default is None
+    assert inspect.signature(reads_util.load_bam).parameters["filters"].default is None
+
+    bam = data_path("CELSR1/bams/bam_0.bam")
+    first = reads_util.load_bam(bam, name="first")
+    second = reads_util.load_bam(bam, name="second")
+    try:
+        first.read_filters.append(lambda read: False)
+        assert second.read_filters == []
+    finally:
+        first.handle.close()
+        second.handle.close()
+
+
+def test_prefixed_argument_parser_rejects_short_option():
+    import argparse
+
+    prefixed = util.PrefixedArgumentParser(argparse.ArgumentParser(), "variant")
+    with pytest.raises(ValueError, match="'--'"):
+        prefixed.add_argument("-x")

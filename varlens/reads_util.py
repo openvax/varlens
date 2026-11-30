@@ -10,10 +10,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Utilities for loading SAM/BAM read sources, read filters, and headers."""
+
 from __future__ import annotations
 
 import argparse
-import collections
 from collections.abc import Callable
 import functools
 from typing import Any
@@ -34,9 +35,7 @@ STRING_PROPERTIES = list(READ_STRING_PROPERTIES)
 INT_PROPERTIES = list(READ_INT_PROPERTIES)
 
 # name -> (type, help, filter function)
-READ_FILTERS: collections.OrderedDict[str, tuple[type[Any], str, Callable[..., bool]]] = (
-    collections.OrderedDict()
-)
+READ_FILTERS: dict[str, tuple[type[Any], str, Callable[..., bool]]] = {}
 
 for prop in BOOLEAN_PROPERTIES:
     READ_FILTERS[prop] = (
@@ -58,6 +57,7 @@ for prop in BOOLEAN_PROPERTIES:
     )
 
 def field_contains(field_name, parsed_value, read):
+    """Return True if ``read``'s string attribute ``field_name`` contains ``parsed_value``."""
     field_value = getattr(read, field_name)
     return field_value is not None and parsed_value in field_value
 
@@ -145,12 +145,30 @@ def load_from_args(args: argparse.Namespace) -> list[ReadSource] | None:
         in zip(read_paths, read_source_names)
     ]
 
-def load_bam(filename, name=None, filters=[]):
+def load_bam(filename, name=None, filters=None):
+    """Open ``filename`` as a :class:`~varlens.read_source.ReadSource`.
+
+    Parameters
+    ----------
+    filename : str
+        Path to a SAM or BAM file.
+    name : str, optional
+        Display name for the read source; defaults to ``filename``.
+    filters : iterable of callable, optional
+        Predicates applied to each ``pysam.AlignedSegment``.
+
+    Returns
+    -------
+    ReadSource
+        Configured read source.
+    """
     if not name:
         name = filename
     return ReadSource(name, filename, filters)
 
+
 def flatten_header(header):
+    """Yield ``(group, index, key, value)`` tuples from a pysam SAM/BAM header."""
     for (group, rows) in header.items():
         for (index, row) in enumerate(rows):
             if not isinstance(row, dict):

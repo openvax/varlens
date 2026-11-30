@@ -10,15 +10,22 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Package version metadata and CLI version helpers for Varlens."""
+
 __version__ = "1.5.1"
 
 version_string = f"v{__version__}"
 
+
 def print_version():
+    """Print the installed Varlens version string prefixed with ``v``."""
     print(version_string)
 
+
 def print_name_and_version():
+    """Print ``Varlens v<version>``."""
     print(f"Varlens {version_string}")
+
 
 if __name__ == "__main__":
     print_version()

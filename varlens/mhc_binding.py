@@ -10,6 +10,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""MHC binding prediction helpers wrapping MHCtools and Topiary."""
+
 from __future__ import annotations
 
 import argparse
@@ -279,6 +281,40 @@ def fragment_predictions(
     return predictions.loc[predictions["overlaps_target"].eq(True)].reset_index(drop=True)
 
 
+def _validate_binding_args(
+    alleles: str | Iterable[str],
+    epitope_lengths: Iterable[int],
+    predictor: Any,
+    mhc_predictor: str | Callable[..., Any] | None,
+) -> tuple[list[str], tuple[int, ...]]:
+    """Validate predictor/allele arguments and return parsed ``(alleles, lengths)``."""
+    if predictor is not None:
+        if alleles:
+            raise ValueError("Configure alleles on the predictor or pass alleles, not both")
+        if mhc_predictor is not None:
+            raise ValueError("Pass either predictor or mhc_predictor, not both")
+        return [], ()
+    parsed_alleles = parse_hla_alleles(alleles)
+    lengths = validate_epitope_lengths(epitope_lengths)
+    if not parsed_alleles:
+        raise ValueError("Specify at least one MHC allele")
+    resolve_mhc_predictor_factory(mhc_predictor)
+    return parsed_alleles, lengths
+
+
+def _best_affinity_per_variant(predictions: pandas.DataFrame) -> pandas.DataFrame:
+    """Select the lowest-nM ``pMHC_affinity`` row per variant with deterministic tie-breaks."""
+    affinities = predictions.loc[
+        predictions["kind"].eq("pMHC_affinity") & predictions["affinity"].notna()
+    ]
+    # Stable sorting makes ties deterministic without comparing Variant objects.
+    return (
+        affinities.sort_values(["affinity", "allele"], kind="stable")
+        .drop_duplicates("variant")
+        .set_index("variant")
+    )
+
+
 def binding_affinities(
     variants: Iterable[Any],
     alleles: str | Iterable[str] = (),
@@ -310,20 +346,9 @@ def binding_affinities(
     from .variants_util import require_small_variants
 
     require_small_variants(variants, "variant MHC binding summary")
-
-    if predictor is not None:
-        if alleles:
-            raise ValueError("Configure alleles on the predictor or pass alleles, not both")
-        if mhc_predictor is not None:
-            raise ValueError("Pass either predictor or mhc_predictor, not both")
-        parsed_alleles: list[str] = []
-        lengths: tuple[int, ...] = ()
-    else:
-        parsed_alleles = parse_hla_alleles(alleles)
-        lengths = validate_epitope_lengths(epitope_lengths)
-        if not parsed_alleles:
-            raise ValueError("Specify at least one MHC allele")
-        resolve_mhc_predictor_factory(mhc_predictor)
+    parsed_alleles, lengths = _validate_binding_args(
+        alleles, epitope_lengths, predictor, mhc_predictor
+    )
 
     result = pandas.DataFrame(
         {
@@ -353,14 +378,7 @@ def binding_affinities(
     if predictions.empty:
         return result
 
-    affinities = predictions.loc[
-        predictions["kind"].eq("pMHC_affinity") & predictions["affinity"].notna()
-    ]
-    # Stable sorting makes ties deterministic without comparing Variant objects.
-    best = affinities.sort_values(
-        ["affinity", "allele"], kind="stable"
-    ).drop_duplicates("variant")
-    best = best.set_index("variant")
+    best = _best_affinity_per_variant(predictions)
     # Current Topiary serializes the variant as its short description, while
     # Varlens' public result retains the caller's Variant objects and order.
     keys = result["variant"].map(lambda variant: variant.short_description)

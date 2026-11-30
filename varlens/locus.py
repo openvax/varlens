@@ -10,6 +10,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Genomic interval representation and contig name normalization."""
+
 from __future__ import annotations
 
 from collections import namedtuple
@@ -49,12 +51,14 @@ class Locus(namedtuple("Locus", "contig start end")):
 
     @property
     def inclusive_start(self):
+        """1-based inclusive start position."""
         return self.start + 1
 
     @property
     def inclusive_end(self):
+        """1-based inclusive end position."""
         return self.end
-    
+
     @property
     def positions(self):
         '''
@@ -135,6 +139,26 @@ class Locus(namedtuple("Locus", "contig start end")):
 
     @staticmethod
     def parse(string: str) -> Locus:
+        """Parse a coordinate string into a :class:`Locus`.
+
+        Parameters
+        ----------
+        string : str
+            Locus string using ``:`` for 1-based inclusive coordinates (e.g.
+            ``"chr5:3332"`` or ``"chr5:3332-5555"``) or ``/`` for 0-based
+            half-open interbase coordinates (e.g. ``"chr5/3331"`` or
+            ``"chr5/3331-5554"``).
+
+        Returns
+        -------
+        Locus
+            Normalized 0-based half-open locus.
+
+        Raises
+        ------
+        ValueError
+            If ``string`` does not match the expected coordinate syntax.
+        """
         match = re.match(r'(\w+)([:/])(\d+)(-(\d+))?', string)
         if match is None:
             raise ValueError("Couldn't parse locus: %s. "
@@ -147,9 +171,7 @@ class Locus(namedtuple("Locus", "contig start end")):
         end = int(maybe_end) if maybe_end is not None else None
 
         if symbol == ":":
-            # inclusive coordinatess
+            # inclusive coordinates
             return Locus.from_inclusive_coordinates(contig, start, end)
-        else:
-            # interbase coordinates
-            assert symbol == "/"
-            return Locus.from_interbase_coordinates(contig, start, end)
+        # interbase coordinates (regex guarantees symbol is ":" or "/")
+        return Locus.from_interbase_coordinates(contig, start, end)

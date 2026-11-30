@@ -10,10 +10,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Command-line subcommands and shared logging configuration for Varlens."""
+
 import sys
 import logging
 
+
 def configure_logging(args=None):
+    """Configure stderr logging at DEBUG when ``args.verbose`` is set, else INFO."""
     if args is not None and args.verbose:
         level = logging.DEBUG
     else:

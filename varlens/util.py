@@ -10,10 +10,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Shared argument-naming, path-shortening, and parser-prefix helpers."""
+
 import os
 import argparse
 
+
 def expand(value, arg_name, input_name, length):
+    """Broadcast a length-1 CLI option across ``length`` inputs, or validate 1:1 length."""
     if value is None or len(value) == 0:
         return [None] * length
 
@@ -117,18 +121,34 @@ def name_sources(paths, names, arg_name, input_name):
     return drop_prefix(paths)
 
 
-class PrefixedArgumentParser(object):
+class PrefixedArgumentParser:
+    """Adapter that prepends ``--<prefix>-`` to long options added to ``wrapped``.
+
+    Parameters
+    ----------
+    wrapped : argparse.ArgumentParser or argparse._ArgumentGroup
+        Underlying parser or argument group receiving the prefixed options.
+    prefix : str
+        Prefix inserted after ``--`` (for example ``"variant"`` turns
+        ``"--locus"`` into ``"--variant-locus"``).
+    """
+
     def __init__(self, wrapped, prefix):
         self.wrapped = wrapped
         self.prefix = prefix
 
     def add_argument(self, name, *args, **kwargs):
-        assert name.startswith("--")
+        """Register a long option ``name`` prefixed with ``--<self.prefix>-``."""
+        if not name.startswith("--"):
+            raise ValueError(
+                f"PrefixedArgumentParser requires a '--' option, got {name!r}"
+            )
         new_name = "--" + self.prefix + "-" + name[2:]
         self.wrapped.add_argument(new_name, *args, **kwargs)
 
 
 def remove_prefix_from_parsed_args(args, prefix):
+    """Return an ``argparse.Namespace`` with ``<prefix>_`` stripped from matching fields."""
     result = argparse.Namespace()
     for (arg, value) in args._get_kwargs():
         if arg.startswith(prefix + "_"):

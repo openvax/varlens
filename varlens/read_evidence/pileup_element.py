@@ -10,40 +10,43 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Representation of a single alignment's bases at a single reference position."""
+
 from . import alignment_key
 
-class PileupElement(object):
+
+class PileupElement:
     '''
     A PileupElement represents the segment of an alignment that aligns to a
     particular base in the reference.
 
     Attributes
     ----------
-    locus : Varcode.Locus
+    locus : varlens.locus.Locus
         The reference locus. Must be length 1, i.e. a single base.
 
     offset_start : int
-        0-based start offset into the alignment sequence, inclusive
+        0-based start offset into the alignment sequence, inclusive.
 
     offset_end : int
-        0-based end offset into the alignment sequence, exclusive
+        0-based end offset into the alignment sequence, exclusive.
 
     alignment : pysam.AlignedSegment
-        pysam alignment instance
+        pysam alignment instance.
 
     alignment_key : tuple
-        value computed from the alignment instance that uniquely specifies its
-        properties. Used for comparisons since pysam.AlignedSegment instances
-        do not support a useful notion of equality (they compare using object
-        identity). See `read_evidence.alignment_key` for the implementation of
-        this key.
+        Value computed from the alignment instance that uniquely specifies its
+        properties. Used for comparisons since ``pysam.AlignedSegment``
+        instances compare using object identity. See
+        ``read_evidence.alignment_key`` for the implementation of this key.
     '''
+
     def __init__(self, locus, offset_start, offset_end, alignment):
-        '''
-        Construct a PileupElement object.
-        '''
-        assert offset_end >= offset_start, \
-            "offset_start=%d > offset_end=%d" % (offset_start, offset_end)
+        '''Construct a PileupElement object.'''
+        if offset_end < offset_start:
+            raise ValueError(
+                "offset_start=%d > offset_end=%d" % (offset_start, offset_end)
+            )
         self.locus = locus
         self.offset_start = offset_start
         self.offset_end = offset_end
@@ -51,9 +54,7 @@ class PileupElement(object):
         self.alignment_key = alignment_key(self.alignment)
 
     def fields(self):
-        '''
-        Fields that should be considered for our notion of object equality.
-        '''
+        '''Fields that should be considered for our notion of object equality.'''
         return (
             self.locus, self.offset_start, self.offset_end, self.alignment_key)
 
@@ -73,19 +74,22 @@ class PileupElement(object):
         is an insertion here.
         '''
         sequence = self.alignment.query_sequence
-        assert self.offset_end <= len(sequence), \
-            "End offset=%d > sequence length=%d. CIGAR=%s. SEQUENCE=%s" % (
-                self.offset_end,
-                len(sequence),
-                self.alignment.cigarstring,
-                sequence)
+        if self.offset_end > len(sequence):
+            raise ValueError(
+                "End offset=%d > sequence length=%d. CIGAR=%s. SEQUENCE=%s" % (
+                    self.offset_end,
+                    len(sequence),
+                    self.alignment.cigarstring,
+                    sequence,
+                )
+            )
         return sequence[self.offset_start:self.offset_end]
 
     @property
     def base_qualities(self):
         '''
         The phred-scaled base quality scores corresponding to ``self.bases``, as
-        a list.
+        a sequence.
         '''
         return self.alignment.query_qualities[
             self.offset_start:self.offset_end]
@@ -93,15 +97,19 @@ class PileupElement(object):
     @property
     def min_base_quality(self):
         '''
-        The minimum of the base qualities. In the case of a deletion, in which
-        case there are no bases in this PileupElement, the minimum is taken
-        over the sequenced bases immediately before and after the deletion.
+        The minimum of the base qualities. In the case of a deletion, where
+        there are no bases in this PileupElement, the minimum is taken over the
+        sequenced bases immediately before and after the deletion.
         '''
         try:
             return min(self.base_qualities)
         except ValueError:
-            # We are mid-deletion. We return the minimum of the adjacent bases.
-            assert self.offset_start == self.offset_end
+            # We are mid-deletion. Return the minimum of the adjacent bases.
+            if self.offset_start != self.offset_end:
+                raise ValueError(
+                    "Empty base qualities for non-deletion offsets (%d, %d)"
+                    % (self.offset_start, self.offset_end)
+                )
             adjacent_qualities = [
                 self.alignment.query_qualities[offset]
                 for offset in [self.offset_start - 1, self.offset_start]
@@ -117,21 +125,22 @@ class PileupElement(object):
 
         Parameters
         ----------
-        locus : varcode.Locus
+        locus : varlens.locus.Locus
             Reference locus for which to construct a PileupElement. Must
             include exactly one base.
 
-        pileup_read : pysam.calignmentfile.PileupRead
+        pileup_read : pysam.PileupRead
             pysam PileupRead instance. Its alignment must overlap the locus.
 
         Returns
         -------
         PileupElement
-
         '''
-        assert not pileup_read.is_refskip, (
-            "Can't create a PileupElement in a refskip (typically an intronic "
-            "gap in an RNA alignment)")
+        if pileup_read.is_refskip:
+            raise ValueError(
+                "Can't create a PileupElement in a refskip (typically an "
+                "intronic gap in an RNA alignment)"
+            )
 
         # PileupRead already resolves the CIGAR at this reference base. Walking
         # aligned_pairs again expands long introns and can incorrectly append
@@ -142,8 +151,5 @@ class PileupElement(object):
             offset_start = pileup_read.query_position
             offset_end = offset_start + 1 + max(0, pileup_read.indel)
 
-        assert offset_end >= offset_start
-        result = PileupElement(
+        return PileupElement(
             locus, offset_start, offset_end, pileup_read.alignment)
-        return result   
-

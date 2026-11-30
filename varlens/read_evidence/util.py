@@ -10,6 +10,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Hashable identity keys for ``pysam.AlignedSegment`` reads and alignments."""
+
 def alignment_key(pysam_alignment_record):
     '''
     Return the identifying attributes of a ``pysam.AlignedSegment`` instance.

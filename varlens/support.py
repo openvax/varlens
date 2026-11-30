@@ -10,6 +10,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Count allele-level and variant-level read support across BAM/SAM sources."""
+
 import collections
 import logging
 
@@ -17,6 +19,8 @@ import pandas
 
 from .locus import normalize_contig
 from .read_evidence.pileup_collection import to_locus
+
+logger = logging.getLogger(__name__)
 
 EXPECTED_COLUMNS = [
     "source",
@@ -27,17 +31,55 @@ EXPECTED_COLUMNS = [
     "count",
 ]
 
+SUPPORT_METRICS = (
+    "num_alt",
+    "num_ref",
+    "num_other",
+    "total_depth",
+    "alt_fraction",
+    "any_alt_fraction",
+)
+
+
 def allele_support_df(loci, sources):
-    """
-    Returns a DataFrame of allele counts for all given loci in the read sources
+    """Return a DataFrame of allele counts for all given loci in the read sources.
+
+    Parameters
+    ----------
+    loci : iterable of Locus
+        Genomic intervals to query across ``sources``.
+    sources : iterable of ReadSource
+        Read sources from which to count supporting reads.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Table with columns ``source``, ``contig``, ``interbase_start``,
+        ``interbase_end``, ``allele``, and ``count``.
     """
     return pandas.DataFrame(
         allele_support_rows(loci, sources),
         columns=EXPECTED_COLUMNS)
 
+
 def allele_support_rows(loci, sources):
+    """Yield per-allele count rows as ``pandas.Series`` across ``sources`` and ``loci``.
+
+    Parameters
+    ----------
+    loci : iterable of Locus
+        Genomic intervals to inspect.
+    sources : iterable of ReadSource
+        Read sources to query in order.
+
+    Yields
+    ------
+    pandas.Series
+        One row per ``(source, locus, allele)`` tuple with keys matching
+        :data:`EXPECTED_COLUMNS`.
+    """
     for source in sources:
-        logging.info("Reading from: %s (%s)" % (source.name, source.filename))
+        logger.info("Reading from: %s (%s)", source.name, source.filename)
         for locus in loci:
             grouped = dict(source.pileups([locus]).group_by_allele(locus))
             if grouped:
@@ -45,15 +87,55 @@ def allele_support_rows(loci, sources):
             else:
                 items = [("N" * (locus.end - locus.start), None)]
             for (allele, group) in items:
-                d = collections.OrderedDict([
-                    ("source", source.name),
-                    ("contig", locus.contig),
-                    ("interbase_start", str(locus.start)),
-                    ("interbase_end", str(locus.end)),
-                    ("allele", allele),
-                    ("count", group.num_reads() if group is not None else 0),
-                ])
+                d = {
+                    "source": source.name,
+                    "contig": locus.contig,
+                    "interbase_start": str(locus.start),
+                    "interbase_end": str(locus.end),
+                    "allele": allele,
+                    "count": group.num_reads() if group is not None else 0,
+                }
                 yield pandas.Series(d)
+
+
+def _index_allele_support(allele_support_df):
+    """Index an allele support DataFrame by ``(source, contig, start, end)``."""
+    df = allele_support_df.copy()
+    df[["interbase_start", "interbase_end"]] = (
+        df[["interbase_start", "interbase_end"]].astype(int))
+    sources = sorted(df["source"].unique())
+
+    allele_support_dict = collections.defaultdict(dict)
+    for (_i, row) in df.iterrows():
+        key = (
+            row["source"],
+            normalize_contig(row.contig),
+            row.interbase_start,
+            row.interbase_end,
+        )
+        allele_support_dict[key][row.allele] = (
+            allele_support_dict[key].get(row.allele, 0) + row["count"]
+        )
+    # Convert to a regular dict so missing lookups raise KeyError.
+    return sources, dict(allele_support_dict)
+
+
+def _lookup_variant_alleles(variant, source, allele_support_dict, ignore_missing):
+    """Fetch ``{allele: count}`` for one ``(variant, source)`` pair."""
+    locus = to_locus(variant)
+    key = (source, locus.contig, locus.start, locus.end)
+    try:
+        return allele_support_dict[key]
+    except KeyError:
+        if ignore_missing:
+            logger.warning(
+                "No allele counts in source %s for variant %s", source, variant
+            )
+            return {}
+        raise ValueError(
+            "No allele counts in source %s for variant %s" % (source, str(variant))
+        )
+
 
 def variant_support(variants, allele_support_df, ignore_missing=False):
     '''
@@ -88,50 +170,19 @@ def variant_support(variants, allele_support_df, ignore_missing=False):
         raise ValueError("Missing columns: %s" % " ".join(missing))
 
     variants = list(variants)
-    allele_support_df = allele_support_df.copy()
-
-    # Ensure our start and end fields are ints.
-    allele_support_df[["interbase_start", "interbase_end"]] = (
-        allele_support_df[["interbase_start", "interbase_end"]].astype(int))
-
-    sources = sorted(allele_support_df["source"].unique())
-
-    allele_support_dict = collections.defaultdict(dict)
-    for (i, row) in allele_support_df.iterrows():
-        key = (
-            row['source'],
-            normalize_contig(row.contig),
-            row.interbase_start,
-            row.interbase_end)
-        allele_support_dict[key][row.allele] = (
-            allele_support_dict[key].get(row.allele, 0) + row["count"])
-
-    # We want an exception on bad lookups, so convert to a regular dict.
-    allele_support_dict = dict(allele_support_dict)
+    sources, allele_support_dict = _index_allele_support(allele_support_df)
 
     dataframe_dicts = collections.defaultdict(
         lambda: collections.defaultdict(list))
 
     for variant in variants:
         for source in sources:
-            locus = to_locus(variant)
-            key = (source, locus.contig, locus.start, locus.end)
-            try:
-                alleles = allele_support_dict[key]
-            except KeyError:
-                message = (
-                    "No allele counts in source %s for variant %s" % (
-                        source, str(variant)))
-                if ignore_missing:
-                    logging.warning(message)
-                    alleles = {}
-                else:
-                    raise ValueError(message)
-
+            alleles = _lookup_variant_alleles(
+                variant, source, allele_support_dict, ignore_missing
+            )
             alt = alleles.get(variant.alt, 0)
             ref = alleles.get(variant.ref, 0)
             total = sum(alleles.values())
-
             other = total - alt - ref
 
             dataframe_dicts["num_alt"][source].append(alt)
@@ -143,14 +194,10 @@ def variant_support(variants, allele_support_df, ignore_missing=False):
             dataframe_dicts["any_alt_fraction"][source].append(
                 float(alt + other) / max(1, total))
 
-    metrics = (
-        "num_alt", "num_ref", "num_other", "total_depth",
-        "alt_fraction", "any_alt_fraction",
-    )
     dataframes = {
         metric: pandas.DataFrame(
             dataframe_dicts[metric], index=variants, columns=sources)
-        for metric in metrics
+        for metric in SUPPORT_METRICS
     }
     result = pandas.concat(dataframes, axis=1, names=["measurement", "source"])
     result.index.name = "variant"

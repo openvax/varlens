@@ -10,6 +10,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Extract pyrimidine-canonicalized reference sequence context around variants."""
+
 import pyfaidx
 
 def variant_context(

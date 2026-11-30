@@ -60,6 +60,8 @@ from .arguments import (
 from .help import HelpArgumentParser, enable_argcomplete
 from ..errors import input_errors
 
+logger = logging.getLogger(__name__)
+
 
 def configure_parser(parser):
     """Add ``variants`` arguments to ``parser``."""
@@ -147,7 +149,7 @@ def run_parsed(args, active_parser=parser):
             active_parser.error("--limit must not be negative")
         df = df.iloc[:args.limit].copy()
 
-    logging.info("Loaded %d variants." % df.shape[0])
+    logger.info("Loaded %d variants.", df.shape[0])
     for includeable in variant_includes.INCLUDEABLES:
         if includeable.requested(args):
             variants_util.require_small_variants(df.variant, includeable.name)
@@ -202,7 +204,7 @@ def run_parsed(args, active_parser=parser):
     saved = False
     for includeable in variant_includes.INCLUDEABLES:
         if includeable.requested(args):
-            logging.info("Running includeable: %s" % includeable.name)
+            logger.info("Running includeable: %s", includeable.name)
             instance = includeable.from_args(args)
             for num_rows in instance.compute(df, chunk_rows=args.chunk_rows):
                 if args.chunk_rows is not None:

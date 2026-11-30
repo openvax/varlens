@@ -10,9 +10,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import logging
-import intervaltree
+"""BAM/SAM read source wrapper with indexing, filtering, and pileup extraction."""
 
+import logging
+
+import intervaltree
 import pysam
 
 from . import read_evidence
@@ -21,46 +23,77 @@ from .locus import chromosome_name_map
 # here keeps varlens.read_source.alignment_key/read_key working.
 from .read_evidence import alignment_key, read_key  # noqa: F401
 
-class ReadSource(object):
-    def __init__(self, name, filename, read_filters=[]):
+logger = logging.getLogger(__name__)
+
+
+class ReadSource:
+    """Wrapper around a SAM/BAM file providing filtered reads and pileups.
+
+    Parameters
+    ----------
+    name : str
+        Human-readable label identifying this read source in output tables.
+    filename : str
+        Path to a SAM or BAM file.
+    read_filters : iterable of callable, optional
+        Predicates taking a ``pysam.AlignedSegment`` and returning True if
+        the read should be retained.
+    """
+
+    def __init__(self, name, filename, read_filters=None):
         self.name = name
         self.filename = filename
         self.handle = pysam.Samfile(filename)
-        self.read_filters = read_filters
+        self.read_filters = list(read_filters) if read_filters is not None else []
 
         self.chromosome_name_map = chromosome_name_map(self.handle.references)
 
     def index_if_needed(self):
+        """Create a BAM index on disk and reopen the handle if missing."""
         if self.filename.endswith(".bam") and not self.handle.has_index():
-            # pysam strangely requires and index even to iterate through a bam.
-            logging.info(
-                "Attempting to create BAM index for file: %s" % self.filename)
+            # pysam requires an index even to iterate through a bam by locus.
+            logger.info("Attempting to create BAM index for file: %s", self.filename)
             samtools_output = pysam.index(self.filename)
-            logging.info(
-                "Done indexing" + (
-                    (": " + samtools_output) if samtools_output else ''))
+            if samtools_output:
+                logger.info("Done indexing: %s", samtools_output)
+            else:
+                logger.info("Done indexing")
 
             # Reopen
             self.handle.close()
             self.handle = pysam.Samfile(self.filename)
 
     def reads(self, loci=None):
+        """Yield alignments passing ``self.read_filters``, optionally restricted to ``loci``.
+
+        Parameters
+        ----------
+        loci : iterable of Locus, optional
+            Genomic intervals to restrict reads to. If ``None``, all alignments
+            in the file are yielded.
+
+        Returns
+        -------
+        generator of pysam.AlignedSegment
+            Filtered alignments deduplicated by alignment key when fetching
+            across multiple loci.
+        """
         if loci is None:
             def reads_iterator():
                 return self.handle.fetch(until_eof=True)
         elif self.filename.endswith(".sam"):
-            # Inefficient.
+            # Inefficient linear scan for unindexed SAM inputs.
             chromosome_intervals = {}
             for locus in loci:
                 try:
                     chromosome = self.chromosome_name_map[locus.contig]
                 except KeyError:
-                    logging.warning(
-                        "No such contig in bam: %s" % locus.contig)
+                    logger.warning("No such contig in bam: %s", locus.contig)
                     continue
                 positions = locus.pileup_positions
-                chromosome_intervals.setdefault(chromosome, intervaltree.IntervalTree()).addi(
-                    positions.start, positions.stop)
+                chromosome_intervals.setdefault(
+                    chromosome, intervaltree.IntervalTree()
+                ).addi(positions.start, positions.stop)
 
             def reads_iterator():
                 seen = set()
@@ -83,8 +116,7 @@ class ReadSource(object):
                     try:
                         chromosome = self.chromosome_name_map[locus.contig]
                     except KeyError:
-                        logging.warning(
-                            "No such contig in bam: %s" % locus.contig)
+                        logger.warning("No such contig in bam: %s", locus.contig)
                         continue
                     for read in self.handle.fetch(
                             chromosome,
@@ -100,9 +132,22 @@ class ReadSource(object):
             if self.read_passes_filters(read))
 
     def read_passes_filters(self, read):
+        """Return True if ``read`` satisfies every predicate in ``self.read_filters``."""
         return all(read_filter(read) for read_filter in self.read_filters)
 
     def pileups(self, loci):
+        """Build a filtered :class:`~varlens.read_evidence.PileupCollection` for ``loci``.
+
+        Parameters
+        ----------
+        loci : iterable of Locus
+            Genomic intervals to extract pileups for.
+
+        Returns
+        -------
+        varlens.read_evidence.PileupCollection
+            Pileups at the requested loci with ``self.read_filters`` applied.
+        """
         self.index_if_needed()
         collection = read_evidence.PileupCollection.from_bam(self.handle, loci)
         if self.read_filters:
