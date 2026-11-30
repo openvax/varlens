@@ -1,0 +1,5226 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Command-line manipulation of genomic variants, NGS reads, and fusion RNA">
+      
+      
+      
+        <link rel="canonical" href="https://openvax.github.io/varlens/reference/">
+      
+      
+        <link rel="prev" href="../fusions/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Reference - varlens</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="varlens" class="md-header__button md-logo" aria-label="varlens" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            varlens
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/openvax/varlens" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    openvax/varlens
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="varlens" class="md-nav__button md-logo" aria-label="varlens" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    varlens
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/openvax/varlens" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    openvax/varlens
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../structural_variants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structural variants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fusions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fusion RNA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unified-cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unified CLI
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unified CLI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.commands.main" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        main
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="main">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.commands.main.make_parser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        make_parser
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.commands.main.run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.commands.help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        help
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#genomic-loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Genomic loci
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Genomic loci">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Locus
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Locus">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.inclusive_start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        inclusive_start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.inclusive_end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        inclusive_end
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        positions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.pileup_positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pileup_positions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.position" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        position
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.from_inclusive_coordinates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_inclusive_coordinates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.from_interbase_coordinates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_interbase_coordinates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.parse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.loci_util.Loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loci
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Loci">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.loci_util.Loci.intersects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        intersects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.loci_util.Loci.union" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        union
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variant-and-read-utilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variant and read utilities
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Variant and read utilities">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.variants_util" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variants_util
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="variants_util">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.variants_util.union_with_variant_loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        union_with_variant_loci
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.variants_util.variant_loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variant_loci
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.util" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        util
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="util">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.util.name_sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        name_sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.util.strip_extensions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        strip_extensions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        errors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="errors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.errors.InputError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InputError
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.errors.input_errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        input_errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-support-and-mhc-binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read support and MHC binding
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Read support and MHC binding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReadSource
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ReadSource">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource.index_if_needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        index_if_needed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource.reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource.read_passes_filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_passes_filters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource.pileups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pileups
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_evidence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="read_evidence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pileup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pileup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup.__init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __init__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup.append" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        append
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup.update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        update
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup.filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filter
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PileupElement
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PileupElement">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.bases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bases
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.base_qualities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        base_qualities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.min_base_quality" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        min_base_quality
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.__init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __init__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fields
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.from_pysam_alignment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_pysam_alignment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PileupCollection
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PileupCollection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.__init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __init__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.pileup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pileup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        at
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        loci
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.num_reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        num_reads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.read_attribute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_attribute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.read_attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_attributes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.group_by_allele" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        group_by_allele
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.allele_summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allele_summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.group_by_match" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        group_by_match
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.match_summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        match_summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        merge
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.from_bam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_bam
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.alignment_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        alignment_key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.read_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_key
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        support
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="support">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.support.variant_support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variant_support
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.mhc_binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mhc_binding
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="mhc_binding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.mhc_binding.binding_affinities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        binding_affinities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.mhc_binding.fragment_predictions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fragment_predictions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.fusions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fusions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="fusions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.fusions.analyze_fusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        analyze_fusion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unified-cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unified CLI
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unified CLI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.commands.main" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        main
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="main">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.commands.main.make_parser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        make_parser
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.commands.main.run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.commands.help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        help
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#genomic-loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Genomic loci
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Genomic loci">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Locus
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Locus">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.inclusive_start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        inclusive_start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.inclusive_end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        inclusive_end
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        positions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.pileup_positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pileup_positions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.position" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        position
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.from_inclusive_coordinates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_inclusive_coordinates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.from_interbase_coordinates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_interbase_coordinates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.locus.Locus.parse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.loci_util.Loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loci
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Loci">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.loci_util.Loci.intersects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        intersects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.loci_util.Loci.union" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        union
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variant-and-read-utilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variant and read utilities
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Variant and read utilities">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.variants_util" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variants_util
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="variants_util">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.variants_util.union_with_variant_loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        union_with_variant_loci
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.variants_util.variant_loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variant_loci
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.util" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        util
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="util">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.util.name_sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        name_sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.util.strip_extensions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        strip_extensions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        errors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="errors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.errors.InputError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InputError
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.errors.input_errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        input_errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-support-and-mhc-binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read support and MHC binding
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Read support and MHC binding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReadSource
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ReadSource">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource.index_if_needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        index_if_needed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource.reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource.read_passes_filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_passes_filters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_source.ReadSource.pileups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pileups
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_evidence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="read_evidence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pileup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pileup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup.__init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __init__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup.append" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        append
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup.update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        update
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.Pileup.filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filter
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PileupElement
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PileupElement">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.bases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bases
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.base_qualities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        base_qualities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.min_base_quality" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        min_base_quality
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.__init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __init__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fields
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupElement.from_pysam_alignment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_pysam_alignment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PileupCollection
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PileupCollection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.__init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __init__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.pileup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pileup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        at
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.loci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        loci
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.num_reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        num_reads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.read_attribute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_attribute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.read_attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_attributes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.group_by_allele" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        group_by_allele
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.allele_summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allele_summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.group_by_match" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        group_by_match
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.match_summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        match_summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        merge
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.PileupCollection.from_bam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_bam
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.alignment_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        alignment_key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.read_evidence.read_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_key
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        support
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="support">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.support.variant_support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        variant_support
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.mhc_binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mhc_binding
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="mhc_binding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.mhc_binding.binding_affinities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        binding_affinities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.mhc_binding.fragment_predictions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fragment_predictions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#varlens.fusions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fusions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="fusions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#varlens.fusions.analyze_fusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        analyze_fusion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h1>
+<p>API and command-line reference for Varlens.</p>
+<h2 id="unified-cli">Unified CLI<a class="headerlink" href="#unified-cli" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="varlens.commands.main" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">main</span>
+
+
+<a href="#varlens.commands.main" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Command-line manipulation of genomic variants, NGS reads, and fusion RNA.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.commands.main.make_parser" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">make_parser</span>
+
+
+<a href="#varlens.commands.main.make_parser" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">make_parser</span><span class="p">(</span><span class="n">prog</span><span class="o">=</span><span class="s1">'varlens'</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Build the unified <code>varlens</code> CLI argument parser.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.commands.main.run" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">run</span>
+
+
+<a href="#varlens.commands.main.run" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">run</span><span class="p">(</span><span class="n">raw_args</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Parse arguments and dispatch to the selected <code>varlens</code> subcommand.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="varlens.commands.help" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">help</span>
+
+
+<a href="#varlens.commands.help" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Thin re-export of shared OpenVax CLI help and completion helpers.</p>
+<p>All terminal help styling, table/status styling, and <code>argcomplete</code> helpers
+are maintained in <code>datacache.cli_help</code> so OpenVax CLIs share one consistent
+implementation without duplicating ANSI formatting code.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="genomic-loci">Genomic loci<a class="headerlink" href="#genomic-loci" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="varlens.locus.Locus" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Locus</span>
+
+
+<a href="#varlens.locus.Locus" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="collections.namedtuple">namedtuple</span>(&#39;Locus&#39;, &#39;contig start end&#39;)</code></p>
+
+
+
+        <p>A genomic interval in 0-indexed interbase coordinates.</p>
+<p>See this blog post for a discussion on coordinate systems:
+    http://alternateallele.blogspot.com/2012/03/genome-coordinate-conventions.html</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="varlens.locus.Locus.inclusive_start" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">inclusive_start</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#varlens.locus.Locus.inclusive_start" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">inclusive_start</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>1-based inclusive start position.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="varlens.locus.Locus.inclusive_end" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">inclusive_end</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#varlens.locus.Locus.inclusive_end" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">inclusive_end</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>1-based inclusive end position.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="varlens.locus.Locus.positions" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">positions</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#varlens.locus.Locus.positions" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">positions</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>A Python range object giving the bases included in this locus.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="varlens.locus.Locus.pileup_positions" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">pileup_positions</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#varlens.locus.Locus.pileup_positions" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">pileup_positions</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Reference bases needed to query this interval (left anchor for insertions).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="varlens.locus.Locus.position" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">position</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#varlens.locus.Locus.position" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">position</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>If this locus spans a single base, this property gives that position.
+Otherwise, raises a ValueError.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.locus.Locus.from_inclusive_coordinates" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">from_inclusive_coordinates</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-staticmethod"><code>staticmethod</code></small>
+  </span>
+
+<a href="#varlens.locus.Locus.from_inclusive_coordinates" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_inclusive_coordinates</span><span class="p">(</span><span class="n">contig</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Given coordinates in 1-based coordinates that are inclusive on start
+and end, return a Locus instance. Locus instances are always 0-based
+"interbase" coordinates.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.locus.Locus.from_interbase_coordinates" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">from_interbase_coordinates</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-staticmethod"><code>staticmethod</code></small>
+  </span>
+
+<a href="#varlens.locus.Locus.from_interbase_coordinates" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_interbase_coordinates</span><span class="p">(</span><span class="n">contig</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Given coordinates in 0-based interbase coordinates, return a Locus
+instance.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.locus.Locus.parse" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">parse</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-staticmethod"><code>staticmethod</code></small>
+  </span>
+
+<a href="#varlens.locus.Locus.parse" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">parse</span><span class="p">(</span><span class="n">string</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Parse a coordinate string into a <code>Locus</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>string</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Locus string using <code>:</code> for 1-based inclusive coordinates (e.g.
+<code>"chr5:3332"</code> or <code>"chr5:3332-5555"</code>) or <code>/</code> for 0-based
+half-open interbase coordinates (e.g. <code>"chr5/3331"</code> or
+<code>"chr5/3331-5555"</code>).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="Locus (varlens.locus.Locus)" href="#varlens.locus.Locus">Locus</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Normalized 0-based half-open locus.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>string</code> does not match the expected coordinate syntax.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="varlens.loci_util.Loci" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Loci</span>
+
+
+<a href="#varlens.loci_util.Loci" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Indexed collection of 0-based half-open genomic intervals and insertions.</p>
+<p>Non-empty intervals are stored per contig in <code>intervaltree.IntervalTree</code>
+instances, while zero-length insertion points (<code>start == end</code>) are stored
+in <code>insertions</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>locus_iterator</code></b>
+              (<code>iterable of Locus</code>, default:
+                  <code>()</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Initial loci to add to the collection.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>contig_map</code></b>
+              (<code>dict of str to intervaltree.IntervalTree</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Pre-built per-contig interval trees to shallowly copy into
+<code>self.contigs</code> (the <code>IntervalTree</code> instances are shared).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>insertions</code></b>
+              (<code>iterable of Locus</code>, default:
+                  <code>()</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Pre-built zero-length insertion loci to store in <code>self.insertions</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.loci_util.Loci.intersects" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">intersects</span>
+
+
+<a href="#varlens.loci_util.Loci.intersects" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">intersects</span><span class="p">(</span><span class="n">locus</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return True if <code>locus</code> overlaps any interval or insertion in this collection.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>locus</code></b>
+              (<code><a class="autorefs autorefs-internal" title="Locus (varlens.locus.Locus)" href="#varlens.locus.Locus">Locus</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Query genomic interval or zero-length insertion locus.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="bool">bool</span></code>
+          –
+          <div class="doc-md-description">
+            <p>True if any stored locus intersects <code>locus</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.loci_util.Loci.union" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">union</span>
+
+
+<a href="#varlens.loci_util.Loci.union" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">union</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return a new <code>Loci</code> containing all intervals from <code>self</code> and <code>other</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>other</code></b>
+              (<code><a class="autorefs autorefs-internal" title="Loci (varlens.loci_util.Loci)" href="#varlens.loci_util.Loci">Loci</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Another collection of loci to combine with <code>self</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="Loci (varlens.loci_util.Loci)" href="#varlens.loci_util.Loci">Loci</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Combined collection of intervals and insertion points.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="variant-and-read-utilities">Variant and read utilities<a class="headerlink" href="#variant-and-read-utilities" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="varlens.variants_util" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">variants_util</span>
+
+
+<a href="#varlens.variants_util" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Load, merge, filter, and convert genomic variants between VCF, CSV, and DataFrames.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.variants_util.union_with_variant_loci" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">union_with_variant_loci</span>
+
+
+<a href="#varlens.variants_util.union_with_variant_loci" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">union_with_variant_loci</span><span class="p">(</span><span class="n">loci</span><span class="p">,</span> <span class="n">variants</span><span class="p">,</span> <span class="n">operation</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>loci</code> plus the pileup locus of each small variant.</p>
+<p><code>varlens reads</code> and <code>varlens allele-support</code> use this to combine
+<code>--locus</code> with the loci of <code>--variants</code>/<code>--single-variant</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>loci</code></b>
+              (<code><a class="autorefs autorefs-internal" title="Loci (varlens.loci_util.Loci)" href="#varlens.loci_util.Loci">Loci</a> or None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Loci given explicitly, or None if none were given.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>variants</code></b>
+              (<code>iterable of varcode.Variant</code>)
+          –
+          <div class="doc-md-description">
+            <p>Variants whose loci to add (see <code>pileup_collection.to_locus</code>).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>operation</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>What the loci are for, e.g. <code>"allele support"</code>. Used in the error
+message for structural variants.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="Loci (varlens.loci_util.Loci)" href="#varlens.loci_util.Loci">Loci</a></code>
+          –
+          <div class="doc-md-description">
+            <p>A new collection. The loci in <code>loci</code> are unchanged, although
+<code>Loci.union</code> may add empty per-contig entries to <code>loci.contigs</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="InputError (varlens.errors.InputError)" href="#varlens.errors.InputError">InputError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If any variant is a structural variant, which has no single locus.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.variants_util.variant_loci" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">variant_loci</span>
+
+
+<a href="#varlens.variants_util.variant_loci" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">variant_loci</span><span class="p">(</span><span class="n">variant</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Small-variant interval, or each known SV breakpoint as a single base.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="varlens.util" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">util</span>
+
+
+<a href="#varlens.util" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Shared argument-naming, path-shortening, and parser-prefix helpers.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.util.name_sources" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">name_sources</span>
+
+
+<a href="#varlens.util.name_sources" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">name_sources</span><span class="p">(</span><span class="n">paths</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">arg_name</span><span class="p">,</span> <span class="n">input_name</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the name to show for each input file (e.g. each BAM or VCF).</p>
+<p>Used for <code>--read-source-name</code> and <code>--variant-source-name</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>paths</code></b>
+              (<code>list of str</code>)
+          –
+          <div class="doc-md-description">
+            <p>Input file paths.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>names</code></b>
+              (<code>list of str or None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Names given on the command line. A single name is used for every
+path; otherwise there must be one name per path. If empty or None,
+names are derived from the paths with <code>drop_prefix</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>arg_name</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Option name to show in the error message, e.g. <code>"read_source_name"</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>input_name</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Kind of input to show in the error message, e.g. <code>"read source"</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>list of str</code>
+          –
+          <div class="doc-md-description">
+            <p>One name per path, in the same order.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the number of names is neither 1 nor <code>len(paths)</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.util.strip_extensions" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">strip_extensions</span>
+
+
+<a href="#varlens.util.strip_extensions" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">strip_extensions</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>path</code> without the file extensions of its last component.</p>
+<p>Only the file name is shortened, so a <code>.</code> in a directory name (as in
+<code>./x.vcf</code> or <code>/data/run.1/x.vcf</code>) is left alone.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>path</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>A file path, e.g. <code>"/data/run.1/x.vcf.gz"</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="str">str</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The path with everything from the first <code>.</code> of the file name
+removed, e.g. <code>"/data/run.1/x"</code>. A file name that starts with <code>.</code>
+(e.g. <code>".hidden"</code>) is returned unchanged.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="varlens.errors" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">errors</span>
+
+
+<a href="#varlens.errors" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Actionable input errors shared by the Python and command-line APIs.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="varlens.errors.InputError" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">InputError</span>
+
+
+<a href="#varlens.errors.InputError" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="ValueError">ValueError</span></code></p>
+
+
+
+        <p>The input cannot be processed without losing or misinterpreting data.</p>
+
+
+
+
+
+
+
+
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.errors.input_errors" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">input_errors</span>
+
+
+<a href="#varlens.errors.input_errors" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">input_errors</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Give CLI users a concise diagnostic, while Python APIs raise normally.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="read-support-and-mhc-binding">Read support and MHC binding<a class="headerlink" href="#read-support-and-mhc-binding" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="varlens.read_source.ReadSource" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ReadSource</span>
+
+
+<a href="#varlens.read_source.ReadSource" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Wrapper around a SAM/BAM file providing filtered reads and pileups.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>name</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Human-readable label identifying this read source in output tables.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>filename</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Path to a SAM or BAM file.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>read_filters</code></b>
+              (<code>iterable of callable</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Predicates taking a <code>pysam.AlignedSegment</code> and returning True if
+the read should be retained.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.read_source.ReadSource.index_if_needed" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">index_if_needed</span>
+
+
+<a href="#varlens.read_source.ReadSource.index_if_needed" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">index_if_needed</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Create a BAM index on disk and reopen the handle if missing.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.read_source.ReadSource.reads" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">reads</span>
+
+
+<a href="#varlens.read_source.ReadSource.reads" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">reads</span><span class="p">(</span><span class="n">loci</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Yield alignments passing <code>self.read_filters</code>, optionally restricted to <code>loci</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>loci</code></b>
+              (<code>iterable of Locus</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Genomic intervals to restrict reads to. If <code>None</code>, all alignments
+in the file are yielded.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>generator of pysam.AlignedSegment</code>
+          –
+          <div class="doc-md-description">
+            <p>Filtered alignments deduplicated by alignment key when fetching
+across multiple loci.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.read_source.ReadSource.read_passes_filters" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">read_passes_filters</span>
+
+
+<a href="#varlens.read_source.ReadSource.read_passes_filters" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_passes_filters</span><span class="p">(</span><span class="n">read</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return True if <code>read</code> satisfies every predicate in <code>self.read_filters</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.read_source.ReadSource.pileups" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">pileups</span>
+
+
+<a href="#varlens.read_source.ReadSource.pileups" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">pileups</span><span class="p">(</span><span class="n">loci</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Build a filtered <code>varlens.read_evidence.PileupCollection</code> for <code>loci</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>loci</code></b>
+              (<code>iterable of Locus</code>)
+          –
+          <div class="doc-md-description">
+            <p>Genomic intervals to extract pileups for.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>PileupCollection</code>
+          –
+          <div class="doc-md-description">
+            <p>Pileups at the requested loci with <code>self.read_filters</code> applied.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="varlens.read_evidence" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">read_evidence</span>
+
+
+<a href="#varlens.read_evidence" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>This subpackage provides functionality for collecting and filtering aligned
+sequencing reads from a BAM file, determining the alleles they suggest at
+a locus, and assesing the evidence for particular variants.</p>
+<p>In this subpackage, the records stored in the BAM file are referred to as
+"alignments," whereas the term "read" may be more familiar. We use the term
+"alignment" for consistency with the SAM specification, and since an
+individual read from the sequencer may generate any number of alignments in
+the case of chimeric alignments and secondary alignments.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="varlens.read_evidence.Pileup" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Pileup</span>
+
+
+<a href="#varlens.read_evidence.Pileup" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>A Pileup is a collection of PileupElement instances at a particular locus.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.Pileup.locus">locus</span></code></b>
+              (<code>Locus</code>)
+          –
+          <div class="doc-md-description">
+            <p>The reference locus. Must be length 1, i.e. a single base.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.Pileup.elements">elements</span></code></b>
+              (<code>dict of PileupElement to None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Logically an ordered set implemented as an insertion-ordered <code>dict</code>
+with all values mapping to <code>None</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.Pileup.__init__" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">__init__</span>
+
+
+<a href="#varlens.read_evidence.Pileup.__init__" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">__init__</span><span class="p">(</span><span class="n">locus</span><span class="p">,</span> <span class="n">elements</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Construct a new Pileup.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>locus</code></b>
+              (<code>Locus</code>)
+          –
+          <div class="doc-md-description">
+            <p>The reference locus. Must be length 1, i.e. a single base.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>elements</code></b>
+              (<code>iterable of PileupElement</code>)
+          –
+          <div class="doc-md-description">
+            <p>The pileup elements. The locus field of these instances must
+match the locus parameter.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.Pileup.append" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">append</span>
+
+
+<a href="#varlens.read_evidence.Pileup.append" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">append</span><span class="p">(</span><span class="n">element</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Append a PileupElement to this Pileup. If an identical PileupElement is
+already part of this Pileup, do nothing.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.Pileup.update" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">update</span>
+
+
+<a href="#varlens.read_evidence.Pileup.update" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">update</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Add all pileup elements from <code>other</code> into <code>self</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.Pileup.filter" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">filter</span>
+
+
+<a href="#varlens.read_evidence.Pileup.filter" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">filter</span><span class="p">(</span><span class="n">filters</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Apply filters to the pileup elements, and return a new Pileup with the
+filtered elements removed.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>filters</code></b>
+              (<code>list of callable</code>)
+          –
+          <div class="doc-md-description">
+            <p>Predicates taking a <code>PileupElement</code> and returning bool.
+A PileupElement is retained if all filters return True.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="varlens.read_evidence.PileupElement" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">PileupElement</span>
+
+
+<a href="#varlens.read_evidence.PileupElement" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>A PileupElement represents the segment of an alignment that aligns to a
+particular base in the reference.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.PileupElement.locus">locus</span></code></b>
+              (<code>Locus</code>)
+          –
+          <div class="doc-md-description">
+            <p>The reference locus. Must be length 1, i.e. a single base.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.PileupElement.offset_start">offset_start</span></code></b>
+              (<code><span title="int">int</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>0-based start offset into the alignment sequence, inclusive.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.PileupElement.offset_end">offset_end</span></code></b>
+              (<code><span title="int">int</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>0-based end offset into the alignment sequence, exclusive.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.PileupElement.alignment">alignment</span></code></b>
+              (<code>AlignedSegment</code>)
+          –
+          <div class="doc-md-description">
+            <p>pysam alignment instance.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.PileupElement.alignment_key">alignment_key</span></code></b>
+              (<code><span title="tuple">tuple</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Value computed from the alignment instance that uniquely specifies its
+properties. Used for comparisons since <code>pysam.AlignedSegment</code>
+instances compare using object identity. See
+<code>read_evidence.alignment_key</code> for the implementation of this key.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="varlens.read_evidence.PileupElement.bases" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">bases</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#varlens.read_evidence.PileupElement.bases" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">bases</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The sequenced bases in the alignment that align to this locus in the
+genome, as a string.</p>
+<p>Empty string in the case of a deletion. String of length &gt; 1 if there
+is an insertion here.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="varlens.read_evidence.PileupElement.base_qualities" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">base_qualities</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#varlens.read_evidence.PileupElement.base_qualities" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">base_qualities</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The phred-scaled base quality scores corresponding to <code>self.bases</code>, as
+a sequence.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="varlens.read_evidence.PileupElement.min_base_quality" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">min_base_quality</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#varlens.read_evidence.PileupElement.min_base_quality" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">min_base_quality</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The minimum of the base qualities. In the case of a deletion, where
+there are no bases in this PileupElement, the minimum is taken over the
+sequenced bases immediately before and after the deletion.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupElement.__init__" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">__init__</span>
+
+
+<a href="#varlens.read_evidence.PileupElement.__init__" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">__init__</span><span class="p">(</span><span class="n">locus</span><span class="p">,</span> <span class="n">offset_start</span><span class="p">,</span> <span class="n">offset_end</span><span class="p">,</span> <span class="n">alignment</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Construct a PileupElement object.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupElement.fields" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">fields</span>
+
+
+<a href="#varlens.read_evidence.PileupElement.fields" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">fields</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Fields that should be considered for our notion of object equality.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupElement.from_pysam_alignment" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">from_pysam_alignment</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-staticmethod"><code>staticmethod</code></small>
+  </span>
+
+<a href="#varlens.read_evidence.PileupElement.from_pysam_alignment" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_pysam_alignment</span><span class="p">(</span><span class="n">locus</span><span class="p">,</span> <span class="n">pileup_read</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Factory function to create a new PileupElement from a pysam
+<code>PileupRead</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>locus</code></b>
+              (<code>Locus</code>)
+          –
+          <div class="doc-md-description">
+            <p>Reference locus for which to construct a PileupElement. Must
+include exactly one base.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>pileup_read</code></b>
+              (<code>PileupRead</code>)
+          –
+          <div class="doc-md-description">
+            <p>pysam PileupRead instance. Its alignment must overlap the locus.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="PileupElement (varlens.read_evidence.pileup_element.PileupElement)" href="#varlens.read_evidence.PileupElement">PileupElement</a></code>
+          –
+          <div class="doc-md-description">
+            
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="varlens.read_evidence.PileupCollection" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">PileupCollection</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>A collection of Pileup instances for some loci.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.PileupCollection.pileups">pileups</span></code></b>
+              (<code>dict of Locus to Pileup, optional</code>)
+          –
+          <div class="doc-md-description">
+            <p>A map from 1-base Locus instances to the Pileup at that locus.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.PileupCollection.parent">parent</span></code></b>
+              (<code>(<a class="autorefs autorefs-internal" title="PileupCollection (varlens.read_evidence.pileup_collection.PileupCollection)" href="#varlens.read_evidence.PileupCollection">PileupCollection</a>, optional)</code>)
+          –
+          <div class="doc-md-description">
+            <p>For PileupCollection instances that are derived (e.g. by filtering)
+from another instance, this attribute tracks the parent instance.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="varlens.read_evidence.PileupCollection.normalized_contig_names">normalized_contig_names</span></code></b>
+              (<code>(<span title="bool">bool</span>, optional)</code>)
+          –
+          <div class="doc-md-description">
+            <p>Allow normalized aliases when looking up loci. Derived collections
+inherit this setting from their parent.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.__init__" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">__init__</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.__init__" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">__init__</span><span class="p">(</span><span class="n">pileups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">normalized_contig_names</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Construct a new PileupCollection.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.pileup" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">pileup</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.pileup" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">pileup</span><span class="p">(</span><span class="n">locus</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Given a 1-base locus, return the Pileup at that locus.</p>
+<p>Raises a KeyError if this PileupCollection does not have a Pileup at
+the specified locus.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.at" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">at</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.at" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">at</span><span class="p">(</span><span class="o">*</span><span class="n">loci</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return a new PileupCollection instance including only pileups for
+the specified loci.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.loci" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">loci</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.loci" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">loci</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the loci included in this instance.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.reads" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">reads</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.reads" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">reads</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The reads in this PileupCollection. All reads will have an alignment
+that overlaps at least one of the included loci.</p>
+<p>Since SAM (and pysam) have no real notion of a "read", the returned
+instances are actually pysam.AlignedSegment instances, (i.e.
+alignments). However, only one alignment will be returned by this
+method per read.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>list of pysam.AlignedSegment</code>
+          –
+          <div class="doc-md-description">
+            <p>If a particular read has more than one alignment in this
+PileupCollection (e.g. one primary and one secondary), then the
+alignment returned is the one with the highest mapping quality.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.num_reads" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">num_reads</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.num_reads" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">num_reads</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the number of reads in this PileupCollection.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.read_attribute" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">read_attribute</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.read_attribute" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_attribute</span><span class="p">(</span><span class="n">attribute</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Query a read attribute across all reads in this PileupCollection.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>attribute</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Attribute to query. See <code>PileupCollection.read_attributes</code> for
+possible attributes.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="pandas.Series">Series</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Values for the attribute in each read. The order of reads is fixed,
+so multiple calls to this function return corresponding values.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.read_attributes" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">read_attributes</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.read_attributes" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_attributes</span><span class="p">(</span><span class="n">attributes</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Collect read attributes across reads in this PileupCollection into a
+pandas.DataFrame.</p>
+<p>Valid attributes are the following properties of a pysam.AlignedSegment
+instance. See the <code>pysam API documentation
+&lt;https://pysam.readthedocs.io/en/latest/api.html#pysam.AlignedSegment&gt;</code>_
+for their meanings.</p>
+<pre><code> * cigarstring
+ * flag
+ * inferred_length
+ * is_duplicate
+ * is_paired
+ * is_proper_pair
+ * is_qcfail
+ * is_read1
+ * is_read2
+ * is_reverse
+ * is_secondary
+ * is_unmapped
+ * mapping_quality
+ * mate_is_reverse
+ * mate_is_unmapped
+ * next_reference_id
+ * next_reference_start
+ * query_alignment_end
+ * query_alignment_length
+ * query_alignment_qualities
+ * query_alignment_sequence
+ * query_alignment_start
+ * query_length
+ * query_name
+ * reference_end
+ * reference_id
+ * reference_length
+ * reference_start
+ * template_length
+</code></pre>
+<p>(Note: the above list is parsed into the _READ_ATTRIBUTE_NAMES class
+variable, so be careful when modifying it.)</p>
+<p>Additionally, for alignment "tags" (arbitrary key values associated
+with an alignment), a column of the form "TAG_{tag name}" is
+included.</p>
+<p>Finally, the column "pysam_alignment_record" gives the underlying
+<code>pysam.AlignedSegment</code> instances.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>attributes</code></b>
+              (<code>list of str</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>List of columns to include. If unspecified, all columns are
+included in the result.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="pandas.DataFrame">DataFrame</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Read attributes table.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.group_by_allele" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">group_by_allele</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.group_by_allele" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">group_by_allele</span><span class="p">(</span><span class="n">locus</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Split the PileupCollection by the alleles suggested by the reads at the
+specified locus.</p>
+<p>If a read has an insertion immediately following the locus, then the
+insertion is included in the allele. For example, if locus is the
+1-base range [5,6), one allele might be "AGA", indicating that at
+locus 5 some read has an "A" followed by a 2-base insertion ("GA"). If
+a read has a deletion at the specified locus, the allele is the empty
+string.</p>
+<p>The given locus may include any number of bases. If the locus includes
+multiple bases, then the alleles consist of all bases aligning to that
+range in any read. Note that only sequences actually sequenced in a
+particular read are included. For example, if one read has "ATT" at a
+locus and another read has "GCC", then the alleles are "ATT" and
+"GCC", but not "GTT". That is, the bases in each allele are phased. For
+this reason, only reads that overlap the entire locus are included.</p>
+<p>If the locus is an empty interval (e.g. [5,5)), then the alleles
+consist only of inserted bases. In this example, only bases inserted
+between reference positions 4 and 5 (zero-based) would be included.
+An insertion after position 5 uses [6,6). In the previous example, the allele
+would be "GA", indicating a 2-base insertion. Reads that have no
+insertion at that position (matches or deletions) would have the empty
+string as their allele.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>locus</code></b>
+              (<code><a class="autorefs autorefs-internal" title="Locus (varlens.locus.Locus)" href="#varlens.locus.Locus">Locus</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>The reference locus, encompassing 0 or more bases.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>dict of str to PileupCollection</code>
+          –
+          <div class="doc-md-description">
+            <p>Keys are nucleotide strings giving the bases sequenced at the
+locus, sorted by supporting read count descending (ties broken
+lexicographically).</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.allele_summary" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">allele_summary</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.allele_summary" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">allele_summary</span><span class="p">(</span><span class="n">locus</span><span class="p">,</span> <span class="n">score</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">num_reads</span><span class="p">())</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Convenience method to summarize the evidence for each of the alleles
+present at a locus. Applies a score function to the PileupCollection
+associated with each allele.</p>
+<p>See also <code>PileupCollection.group_by_allele</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>locus</code></b>
+              (<code><a class="autorefs autorefs-internal" title="Locus (varlens.locus.Locus)" href="#varlens.locus.Locus">Locus</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>The reference locus, encompassing 0 or more bases.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>score</code></b>
+              (<code><span title="callable">callable</span></code>, default:
+                  <code>lambda x: num_reads()</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Function applied to each allele's <code>PileupCollection</code>.
+Defaults to counting the number of supporting reads.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>list of tuple</code>
+          –
+          <div class="doc-md-description">
+            <p>List of <code>(allele, score)</code> pairs.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.group_by_match" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">group_by_match</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.group_by_match" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">group_by_match</span><span class="p">(</span><span class="n">variant</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Given a variant, split the PileupCollection based on whether the
+data supports the reference allele, the alternate allele, or neither.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>variant</code></b>
+              (<code>Variant</code>)
+          –
+          <div class="doc-md-description">
+            <p>The variant. Must have fields <code>ref</code> and <code>alt</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="varlens.read_evidence.pileup_collection.MatchingEvidence">MatchingEvidence</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Named tuple with fields <code>(ref, alt, other)</code>, each a <code>dict</code>
+mapping allele strings to the <code>PileupCollection</code> supporting
+them.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.match_summary" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">match_summary</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.match_summary" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">match_summary</span><span class="p">(</span><span class="n">variant</span><span class="p">,</span> <span class="n">score</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">num_reads</span><span class="p">())</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Convenience method to summarize the evidence for and against a variant
+using a user-specified score function.</p>
+<p>See also <code>PileupCollection.group_by_match</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>variant</code></b>
+              (<code>Variant</code>)
+          –
+          <div class="doc-md-description">
+            <p>The variant. Must have fields <code>ref</code> and <code>alt</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>score</code></b>
+              (<code><span title="callable">callable</span></code>, default:
+                  <code>lambda x: num_reads()</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Function applied to each <code>PileupCollection</code>. Defaults to
+counting the number of supporting reads.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>list of tuple</code>
+          –
+          <div class="doc-md-description">
+            <p>List of <code>(allele, score)</code> pairs with reference first, alternate
+second, and any other alleles following.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.filter" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">filter</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.filter" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">filter</span><span class="p">(</span><span class="n">drop_duplicates</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">drop_improper_mate_pairs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">min_mapping_quality</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">min_base_quality</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">filters</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return a new PileupCollection that includes only pileup elements
+satisfying the specified criteria.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>drop_duplicates</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Remove alignments with the <code>is_duplicate</code> flag.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>drop_improper_mate_pairs</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Retain only alignments that have <code>is_proper_pair</code> set.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>min_mapping_quality</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>If specified, retain only alignments with mapping quality &gt;= the
+specified threshold.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>min_base_quality</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>If specified, retain only pileup elements where the base quality
+for the bases aligning to the pileup's locus are &gt;= the specified
+threshold.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>filters</code></b>
+              (<code>list of callable</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>User-specified predicates called on each <code>PileupElement</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="PileupCollection (varlens.read_evidence.pileup_collection.PileupCollection)" href="#varlens.read_evidence.PileupCollection">PileupCollection</a></code>
+          –
+          <div class="doc-md-description">
+            <p>New collection containing only elements matching all filters.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.merge" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">merge</span>
+
+
+<a href="#varlens.read_evidence.PileupCollection.merge" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">merge</span><span class="p">(</span><span class="o">*</span><span class="n">others</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return a new PileupCollection that is the union of self and the other
+specified collections.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="varlens.read_evidence.PileupCollection.from_bam" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">from_bam</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-staticmethod"><code>staticmethod</code></small>
+  </span>
+
+<a href="#varlens.read_evidence.PileupCollection.from_bam" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_bam</span><span class="p">(</span><span class="n">pysam_samfile</span><span class="p">,</span> <span class="n">loci</span><span class="p">,</span> <span class="n">normalized_contig_names</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Create a PileupCollection for a set of loci from a BAM file.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>pysam_samfile</code></b>
+              (<code>Samfile or <span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Open BAM handle or path to an indexed BAM file.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>loci</code></b>
+              (<code>iterable of Locus</code>)
+          –
+          <div class="doc-md-description">
+            <p>Loci to collect pileups for.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>normalized_contig_names</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>If true, normalize contig names and map aliases to BAM references.
+If false, preserve the supplied Locus contig names exactly.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="PileupCollection (varlens.read_evidence.pileup_collection.PileupCollection)" href="#varlens.read_evidence.PileupCollection">PileupCollection</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Pileups for the specified loci including all alignments (duplicates,
+secondary alignments, etc.). Use <code>PileupCollection.filter</code> to
+filter alignments.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.read_evidence.alignment_key" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">alignment_key</span>
+
+
+<a href="#varlens.read_evidence.alignment_key" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">alignment_key</span><span class="p">(</span><span class="n">pysam_alignment_record</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the identifying attributes of a <code>pysam.AlignedSegment</code> instance.
+This is necessary since these objects do not support a useful notion of
+equality (they compare on identify by default).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.read_evidence.read_key" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">read_key</span>
+
+
+<a href="#varlens.read_evidence.read_key" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_key</span><span class="p">(</span><span class="n">pysam_alignment_record</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Given a <code>pysam.AlignedSegment</code> instance, return the attributes identifying
+the <em>read</em> it comes from (not the alignment). There may be more than one
+alignment for a read, e.g. chimeric and secondary alignments.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="varlens.support" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">support</span>
+
+
+<a href="#varlens.support" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Count allele-level and variant-level read support across BAM/SAM sources.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.support.variant_support" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">variant_support</span>
+
+
+<a href="#varlens.support.variant_support" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">variant_support</span><span class="p">(</span><span class="n">variants</span><span class="p">,</span> <span class="n">allele_support_df</span><span class="p">,</span> <span class="n">ignore_missing</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Collect the read evidence support for the given variants.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>variants</code></b>
+              (<code>iterable of varcode.Variant</code>)
+          –
+          <div class="doc-md-description">
+            
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>allele_support_df</code></b>
+              (<code>dataframe</code>)
+          –
+          <div class="doc-md-description">
+            <p>Allele support dataframe, as output by the varlens allele-support tool.
+It should have columns: source, contig, interbase_start, interbase_end,
+allele, and count (the number of supporting reads).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ignore_missing</code></b>
+              (<code>boolean</code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>If True, variants with no allele counts have zero depth. Otherwise
+missing counts raise ValueError.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="pandas.DataFrame">DataFrame</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Rows are variants; columns have two named levels, <code>measurement</code> and
+<code>source</code>. Metrics are num_alt, num_ref, num_other, total_depth,
+alt_fraction, and any_alt_fraction. For example, <code>frame["num_alt"]</code>
+selects all sources' alternate-read counts.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="varlens.mhc_binding" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">mhc_binding</span>
+
+
+<a href="#varlens.mhc_binding" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>MHC binding prediction helpers wrapping MHCtools and Topiary.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.mhc_binding.binding_affinities" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">binding_affinities</span>
+
+
+<a href="#varlens.mhc_binding.binding_affinities" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">binding_affinities</span><span class="p">(</span><span class="n">variants</span><span class="p">,</span> <span class="n">alleles</span><span class="o">=</span><span class="p">(),</span> <span class="n">epitope_lengths</span><span class="o">=</span><span class="n">DEFAULT_EPITOPE_LENGTHS</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">predictor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mhc_predictor</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return each variant's lowest mutant-peptide affinity (nM) and allele.</p>
+<p>Variants without an affinity prediction have a missing affinity and allele.
+Topiary's presentation scores are deliberately excluded from this summary.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>variants</code></b>
+              (<code>iterable of varcode.Variant</code>)
+          –
+          <div class="doc-md-description">
+            <p>Small variants to score.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>alleles</code></b>
+              (<code>str or iterable of str</code>, default:
+                  <code>()</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>MHC alleles to predict when <code>predictor</code> is not supplied.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>epitope_lengths</code></b>
+              (<code>iterable of int</code>, default:
+                  <code><span title="varlens.mhc_binding.DEFAULT_EPITOPE_LENGTHS">DEFAULT_EPITOPE_LENGTHS</span></code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Peptide lengths to predict when constructing a predictor from alleles.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>predictor</code></b>
+              (<code>topiary.TopiaryPredictor or mhctools predictor</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Pre-configured Topiary or mhctools predictor instance.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>mhc_predictor</code></b>
+              (<code><span title="str">str</span> or <span title="callable">callable</span></code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Predictor name (from <code>mhctools.cli.mhc_predictors</code>) or predictor
+class/factory used when constructing a predictor from <code>alleles</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.mhc_binding.fragment_predictions" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">fragment_predictions</span>
+
+
+<a href="#varlens.mhc_binding.fragment_predictions" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">fragment_predictions</span><span class="p">(</span><span class="n">fragments</span><span class="p">,</span> <span class="n">alleles</span><span class="o">=</span><span class="p">(),</span> <span class="n">epitope_lengths</span><span class="o">=</span><span class="n">DEFAULT_EPITOPE_LENGTHS</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">predictor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mhc_predictor</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Predict target-overlapping peptides, retaining all fragment metadata.</p>
+<p>Unlike the small-variant best-affinity summary, this returns Topiary's
+full prediction rows, with score kinds, fragment/sample identity and
+evidence. Target overlap is not a claim of proteome-wide novelty.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>fragments</code></b>
+              (<code>iterable of topiary.ProteinFragment</code>)
+          –
+          <div class="doc-md-description">
+            <p>Protein fragments to predict over.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>alleles</code></b>
+              (<code>str or iterable of str</code>, default:
+                  <code>()</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>MHC alleles to predict when <code>predictor</code> is not supplied.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>epitope_lengths</code></b>
+              (<code>iterable of int</code>, default:
+                  <code><span title="varlens.mhc_binding.DEFAULT_EPITOPE_LENGTHS">DEFAULT_EPITOPE_LENGTHS</span></code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Peptide lengths to predict when constructing a predictor from alleles.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>predictor</code></b>
+              (<code>topiary.TopiaryPredictor or mhctools predictor</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Pre-configured Topiary or mhctools predictor instance.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>mhc_predictor</code></b>
+              (<code><span title="str">str</span> or <span title="callable">callable</span></code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Predictor name (from <code>mhctools.cli.mhc_predictors</code>) or predictor
+class/factory used when constructing a predictor from <code>alleles</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="varlens.fusions" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">fusions</span>
+
+
+<a href="#varlens.fusions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Supplied fusion RNA -&gt; Isovar evidence -&gt; Topiary protein fragments.</p>
+<p>This adapter does not discover fusions from BAMs or infer a coding frame from
+gene names. Isovar validates the supplied sequence, mappings, references and
+read observations, retaining every supported frame and unresolved outcome.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="varlens.fusions.analyze_fusion" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">analyze_fusion</span>
+
+
+<a href="#varlens.fusions.analyze_fusion" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">analyze_fusion</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">alleles</span><span class="o">=</span><span class="p">(),</span> <span class="n">epitope_lengths</span><span class="o">=</span><span class="n">DEFAULT_EPITOPE_LENGTHS</span><span class="p">,</span> <span class="n">min_fragments</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">predictor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mhc_predictor</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return a JSON-serializable reconstruction, fragments and predictions.</p>
+<p><code>payload</code> follows Isovar's supplied-fusion input contract (<code>fusion</code>,
+<code>references</code>, <code>reads</code>, optional <code>reference_names</code>). The Sid fixture
+envelope fields <code>note</code> and <code>original_records</code> are preserved but not
+passed to Isovar as evidence. Unknown fields are rejected by Isovar.</p>
+<p>All coding hypotheses, including ambiguous/partial-CDS hypotheses, become
+separately identified fragments. Their status is carried onto prediction
+rows; no hypothesis is selected as the true protein. No alleles/predictor
+means reconstruction only. <code>predictor</code> may be a configured
+<code>TopiaryPredictor</code> or <code>mhctools</code> predictor instance; otherwise
+<code>alleles</code> are passed to <code>mhc_predictor</code> (any predictor name registered
+in <code>mhctools.cli.mhc_predictors</code> or predictor callable, defaulting to
+<code>mhctools.NetMHCpan</code> when omitted).</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.indexes", "navigation.expand", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
