@@ -34,7 +34,19 @@ jobs:
       - name: Lint
         run: ./lint.sh
       - name: Test
-        run: ./test.sh -m 'not ensembl and not netmhcpan'
+        run: |
+          if [ "${{ matrix.python-version }}" = "3.12" ] && [ "${{ matrix.pandas }}" = "pandas>=3,<4" ]; then
+            ./test.sh -m 'not ensembl and not netmhcpan' --cov-report=xml
+          else
+            ./test.sh -m 'not ensembl and not netmhcpan'
+          fi
+      - name: Upload coverage to Coveralls
+        if: matrix.python-version == '3.12' && matrix.pandas == 'pandas>=3,<4'
+        continue-on-error: true
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage.xml
 
   annotation:
     runs-on: ubuntu-latest
