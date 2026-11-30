@@ -76,12 +76,12 @@ def allele_support_rows(loci, sources):
     ------
     pandas.Series
         One row per ``(source, locus, allele)`` tuple with keys matching
-        :data:`EXPECTED_COLUMNS`.
+        `EXPECTED_COLUMNS`.
     """
     for source in sources:
         logger.info("Reading from: %s (%s)", source.name, source.filename)
         for locus in loci:
-            grouped = dict(source.pileups([locus]).group_by_allele(locus))
+            grouped = source.pileups([locus]).group_by_allele(locus)
             if grouped:
                 items = grouped.items()
             else:
@@ -134,7 +134,7 @@ def _lookup_variant_alleles(variant, source, allele_support_dict, ignore_missing
             return {}
         raise ValueError(
             "No allele counts in source %s for variant %s" % (source, str(variant))
-        )
+        ) from None
 
 
 def variant_support(variants, allele_support_df, ignore_missing=False):

@@ -134,7 +134,7 @@ def _structural_vcf_records(filename, variants, only_passing, max_variants):
 
 
 def require_small_variants(variants, operation):
-    """Raise :class:`~varlens.errors.InputError` if any variant is a ``StructuralVariant``."""
+    """Raise `varlens.errors.InputError` if any variant is a ``StructuralVariant``."""
     for variant in variants:
         if isinstance(variant, varcode.StructuralVariant):
             raise InputError(
@@ -290,7 +290,7 @@ def load_from_args_as_dataframe(args):
     Parameters
     ----------
     args : argparse.Namespace
-        Parsed CLI arguments produced by :func:`add_args`.
+        Parsed CLI arguments produced by `add_args`.
 
     Returns
     -------

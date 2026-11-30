@@ -423,7 +423,7 @@ class PileupCollection:
             The reference locus, encompassing 0 or more bases.
 
         score : callable, optional
-            Function applied to each allele's :class:`PileupCollection`.
+            Function applied to each allele's `PileupCollection`.
             Defaults to counting the number of supporting reads.
 
         Returns
@@ -451,7 +451,7 @@ class PileupCollection:
         -------
         MatchingEvidence
             Named tuple with fields ``(ref, alt, other)``, each a ``dict``
-            mapping allele strings to the :class:`PileupCollection` supporting
+            mapping allele strings to the `PileupCollection` supporting
             them.
         '''
         locus = to_locus(variant)
@@ -494,7 +494,7 @@ class PileupCollection:
             The variant. Must have fields ``ref`` and ``alt``.
 
         score : callable, optional
-            Function applied to each :class:`PileupCollection`. Defaults to
+            Function applied to each `PileupCollection`. Defaults to
             counting the number of supporting reads.
 
         Returns
@@ -549,7 +549,7 @@ class PileupCollection:
             threshold.
 
         filters : list of callable, optional
-            User-specified predicates called on each :class:`PileupElement`.
+            User-specified predicates called on each `PileupElement`.
 
         Returns
         -------
@@ -612,7 +612,7 @@ class PileupCollection:
         -------
         PileupCollection
             Pileups for the specified loci including all alignments (duplicates,
-            secondary alignments, etc.). Use :meth:`PileupCollection.filter` to
+            secondary alignments, etc.). Use `PileupCollection.filter` to
             filter alignments.
         '''
         loci = [to_locus(obj) for obj in loci]

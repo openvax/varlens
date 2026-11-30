@@ -10,7 +10,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Ordered collection of :class:`PileupElement` records at a single genomic base."""
+"""Ordered collection of `PileupElement` records at a single genomic base."""
 
 
 class Pileup:
@@ -84,7 +84,7 @@ class Pileup:
         Parameters
         ----------
         filters : list of callable
-            Predicates taking a :class:`PileupElement` and returning bool.
+            Predicates taking a `PileupElement` and returning bool.
             A PileupElement is retained if all filters return True.
         '''
         new_elements = [

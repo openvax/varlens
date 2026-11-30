@@ -136,7 +136,7 @@ class ReadSource:
         return all(read_filter(read) for read_filter in self.read_filters)
 
     def pileups(self, loci):
-        """Build a filtered :class:`~varlens.read_evidence.PileupCollection` for ``loci``.
+        """Build a filtered `varlens.read_evidence.PileupCollection` for ``loci``.
 
         Parameters
         ----------

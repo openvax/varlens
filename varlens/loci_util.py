@@ -44,7 +44,7 @@ def load_from_args(args):
 class Loci:
     """Indexed collection of 0-based half-open genomic intervals and insertions.
 
-    Non-empty intervals are stored per contig in :class:`intervaltree.IntervalTree`
+    Non-empty intervals are stored per contig in `intervaltree.IntervalTree`
     instances, while zero-length insertion points (``start == end``) are stored
     in ``insertions``.
 
@@ -53,7 +53,8 @@ class Loci:
     locus_iterator : iterable of Locus, optional
         Initial loci to add to the collection.
     contig_map : dict of str to intervaltree.IntervalTree, optional
-        Pre-built per-contig interval trees to copy into ``self.contigs``.
+        Pre-built per-contig interval trees to shallowly copy into
+        `self.contigs` (the `IntervalTree` instances are shared).
     insertions : iterable of Locus, optional
         Pre-built zero-length insertion loci to store in ``self.insertions``.
     """
@@ -99,7 +100,7 @@ class Loci:
                        for p in self.insertions))
 
     def union(self, other):
-        """Return a new :class:`Loci` containing all intervals from ``self`` and ``other``.
+        """Return a new `Loci` containing all intervals from ``self`` and ``other``.
 
         Parameters
         ----------

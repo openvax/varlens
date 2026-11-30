@@ -109,7 +109,7 @@ class PileupElement:
                 raise ValueError(
                     "Empty base qualities for non-deletion offsets (%d, %d)"
                     % (self.offset_start, self.offset_end)
-                )
+                ) from None
             adjacent_qualities = [
                 self.alignment.query_qualities[offset]
                 for offset in [self.offset_start - 1, self.offset_start]

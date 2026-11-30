@@ -146,7 +146,7 @@ def load_from_args(args: argparse.Namespace) -> list[ReadSource] | None:
     ]
 
 def load_bam(filename, name=None, filters=None):
-    """Open ``filename`` as a :class:`~varlens.read_source.ReadSource`.
+    """Open ``filename`` as a `varlens.read_source.ReadSource`.
 
     Parameters
     ----------

@@ -139,7 +139,7 @@ class Locus(namedtuple("Locus", "contig start end")):
 
     @staticmethod
     def parse(string: str) -> Locus:
-        """Parse a coordinate string into a :class:`Locus`.
+        """Parse a coordinate string into a `Locus`.
 
         Parameters
         ----------
@@ -147,7 +147,7 @@ class Locus(namedtuple("Locus", "contig start end")):
             Locus string using ``:`` for 1-based inclusive coordinates (e.g.
             ``"chr5:3332"`` or ``"chr5:3332-5555"``) or ``/`` for 0-based
             half-open interbase coordinates (e.g. ``"chr5/3331"`` or
-            ``"chr5/3331-5554"``).
+            ``"chr5/3331-5555"``).
 
         Returns
         -------
@@ -164,7 +164,7 @@ class Locus(namedtuple("Locus", "contig start end")):
             raise ValueError("Couldn't parse locus: %s. "
                 "Expected format is: chr5:3332 or chr5:3332-5555 for "
                 "inclusive 1-based coordinates and chr5/3331 or "
-                "chr5/3331-5554 for half-open 0-based coordinates." % string)
+                "chr5/3331-5555 for half-open 0-based coordinates." % string)
 
         (contig, symbol, start, _, maybe_end) = match.groups()
         start = int(start)

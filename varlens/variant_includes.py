@@ -49,7 +49,7 @@ class Includeable:
     """Base class for optional annotation stages applied to a variant DataFrame.
 
     Subclasses define ``name``, ``columns``, ``add_args``, ``requested``, and
-    ``process_chunk``. :meth:`compute` initializes missing columns and runs
+    ``process_chunk``. `compute` initializes missing columns and runs
     ``process_chunk`` over unpopulated rows, optionally in chunks.
     """
 
@@ -204,7 +204,7 @@ class Context(Includeable):
 
     @classmethod
     def from_args(cls, args):
-        """Create a :class:`Context` includeable from parsed CLI arguments."""
+        """Create a `Context` includeable from parsed CLI arguments."""
         if not args.reference:
             raise ValueError(
                 "The --reference argument is required when including context")
@@ -268,7 +268,7 @@ class MHCBindingAffinity(Includeable):
 
     @classmethod
     def from_args(cls, args: argparse.Namespace) -> MHCBindingAffinity:
-        """Create an :class:`MHCBindingAffinity` includeable from parsed CLI arguments."""
+        """Create an `MHCBindingAffinity` includeable from parsed CLI arguments."""
         has_global_alleles = bool(
             getattr(args, "mhc_alleles", "")
             or getattr(args, "mhc_alleles_file", None)
@@ -478,7 +478,7 @@ class ReadEvidence(Includeable):
 
     @classmethod
     def from_args(cls, args):
-        """Create a :class:`ReadEvidence` includeable from parsed CLI arguments."""
+        """Create a `ReadEvidence` includeable from parsed CLI arguments."""
         read_sources = reads_util.load_from_args(args)
         read_sources_df = None
         if args.read_sources_file is not None:
@@ -558,7 +558,7 @@ class ReadEvidence(Includeable):
         Parameters
         ----------
         source : str
-            Name of the :class:`~varlens.read_source.ReadSource`.
+            Name of the `varlens.read_source.ReadSource`.
         allele_group : str
             One of ``"num_ref"``, ``"num_alt"``, or ``"total_depth"``.
 
