@@ -51,7 +51,10 @@ def analyze_fusion(
 
     if not isinstance(payload, dict):
         raise InputError("Expected one supplied-fusion JSON object")
-    if predictor is not None and alleles:
+    allele_input: str | tuple[str, ...] = (
+        alleles if isinstance(alleles, str) else tuple(alleles)
+    )
+    if predictor is not None and allele_input:
         raise InputError("Configure alleles on the predictor or pass alleles, not both")
     if predictor is not None and mhc_predictor is not None:
         raise InputError("Pass either predictor or mhc_predictor, not both")
@@ -78,13 +81,13 @@ def analyze_fusion(
         "prediction_status": "not_requested",
         "predictions": [],
     }
-    if alleles or predictor is not None:
+    if allele_input or predictor is not None:
         if not fragments:
             result["prediction_status"] = "no_coding_products"
         else:
             from .mhc_binding import fragment_predictions
             predictions = fragment_predictions(
-                fragments, alleles=alleles, epitope_lengths=epitope_lengths,
+                fragments, alleles=allele_input, epitope_lengths=epitope_lengths,
                 predictor=predictor, mhc_predictor=mhc_predictor)
             # pandas encodes missing predictions as JSON null, never NaN or 0.
             result["predictions"] = json.loads(predictions.to_json(orient="records"))

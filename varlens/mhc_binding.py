@@ -261,15 +261,18 @@ def fragment_predictions(
         class/factory used when constructing a predictor from ``alleles``.
     """
     fragments = list(fragments)
+    allele_input: str | tuple[str, ...] = (
+        alleles if isinstance(alleles, str) else tuple(alleles)
+    )
     if predictor is not None:
-        if alleles:
+        if allele_input:
             raise ValueError("Configure alleles on the predictor or pass alleles, not both")
         if mhc_predictor is not None:
             raise ValueError("Pass either predictor or mhc_predictor, not both")
         topiary_predictor = as_topiary_predictor(predictor, only_novel_epitopes=False)
     else:
         model = build_mhc_predictor(
-            alleles,
+            allele_input,
             epitope_lengths=epitope_lengths,
             mhc_predictor=mhc_predictor,
         )
@@ -288,13 +291,16 @@ def _validate_binding_args(
     mhc_predictor: str | Callable[..., Any] | None,
 ) -> tuple[list[str], tuple[int, ...]]:
     """Validate predictor/allele arguments and return parsed ``(alleles, lengths)``."""
+    allele_input: str | tuple[str, ...] = (
+        alleles if isinstance(alleles, str) else tuple(alleles)
+    )
     if predictor is not None:
-        if alleles:
+        if allele_input:
             raise ValueError("Configure alleles on the predictor or pass alleles, not both")
         if mhc_predictor is not None:
             raise ValueError("Pass either predictor or mhc_predictor, not both")
         return [], ()
-    parsed_alleles = parse_hla_alleles(alleles)
+    parsed_alleles = parse_hla_alleles(allele_input)
     lengths = validate_epitope_lengths(epitope_lengths)
     if not parsed_alleles:
         raise ValueError("Specify at least one MHC allele")
@@ -381,7 +387,10 @@ def binding_affinities(
     best = _best_affinity_per_variant(predictions)
     # Current Topiary serializes the variant as its short description, while
     # Varlens' public result retains the caller's Variant objects and order.
-    keys = result["variant"].map(lambda variant: variant.short_description)
+    keys = pandas.Series(
+        [variant.short_description for variant in variants],
+        index=result.index,
+    )
     result["binding_affinity"] = keys.map(best["affinity"])
     result["binding_allele"] = keys.map(best["allele"])
 

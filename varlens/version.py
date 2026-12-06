@@ -12,7 +12,7 @@
 
 """Package version metadata and CLI version helpers for Varlens."""
 
-__version__ = "1.5.2"
+__version__ = "1.5.3"
 
 version_string = f"v{__version__}"
 

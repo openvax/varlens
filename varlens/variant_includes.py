@@ -53,9 +53,15 @@ class Includeable:
     ``process_chunk`` over unpopulated rows, optionally in chunks.
     """
 
+    name: str = ""
     columns: list[str] | None = None
     string_columns: Sequence[str] = ()
     float_columns: Sequence[str] = ()
+
+    @staticmethod
+    def requested(args: Any) -> bool:
+        """Return True if this includeable was requested via CLI arguments."""
+        raise NotImplementedError()
 
     @classmethod
     def from_args(cls, args):
@@ -315,13 +321,13 @@ class MHCBindingAffinity(Includeable):
     ) -> dict[Any, list[str] | None]:
         """Build a ``donor -> allele list`` dict from a DataFrame with ``donor`` and ``hla``."""
         donor_to_hla: dict[Any, list[str] | None] = {}
-        for (_i, row) in hla_dataframe.iterrows():
-            if row.donor in donor_to_hla:
-                raise ValueError("Multiple rows for donor: %s" % row.donor)
-            if pandas.isnull(row.hla):
-                donor_to_hla[row.donor] = None
+        for donor, hla in zip(hla_dataframe["donor"], hla_dataframe["hla"]):
+            if donor in donor_to_hla:
+                raise ValueError("Multiple rows for donor: %s" % donor)
+            if pandas.isnull(hla):
+                donor_to_hla[donor] = None
             else:
-                donor_to_hla[row.donor] = cls.string_to_hla_alleles(row.hla)
+                donor_to_hla[donor] = cls.string_to_hla_alleles(hla)
         return donor_to_hla
 
     def __init__(
@@ -536,6 +542,8 @@ class ReadEvidence(Includeable):
         """Return the ordered list of source names for the configured inputs."""
         if read_sources is not None:
             return [x.name for x in read_sources]
+        if read_sources_df is None:
+            raise TypeError("Specify either read_sources or read_sources_df")
         return read_sources_df.columns.tolist()
 
     def set_columns(self):
@@ -648,14 +656,18 @@ class ReadEvidence(Includeable):
         ):
             raise RuntimeError("Variant support sources did not match requested sources")
 
+        columns = self.columns
+        if columns is None:
+            raise RuntimeError("ReadEvidence columns were not initialized")
+
         for allele_group in ["num_alt", "num_ref", "total_depth"]:
             sub_panel = variant_support_df[allele_group].loc[list(variants)]
             for source_column in sub_panel.columns:
                 dest_column = self.column_name(source_column, allele_group)
-                if dest_column not in self.columns:
+                if dest_column not in columns:
                     raise ValueError(
                         "Bad column: %s not in %s"
-                        % (dest_column, " ".join(self.columns))
+                        % (dest_column, " ".join(columns))
                     )
                 values = sub_panel[source_column].values
                 if len(values) != rows.sum():
