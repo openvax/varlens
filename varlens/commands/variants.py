@@ -174,7 +174,7 @@ def run_parsed(args, active_parser=parser):
         if args.columns:
             columns = [x.strip() for x in args.columns.split(",")]
         else:
-            columns = [x for x in df.columns.tolist() if x != "variant"]
+            columns = [x for x in df.columns if x != "variant"]
             if not args.include_metadata:
                 columns = [
                     x for x in columns

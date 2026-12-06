@@ -52,6 +52,7 @@ Print just the header for a BAM in csv format:
 
 '''
 
+import argparse
 import csv
 import sys
 
@@ -139,7 +140,7 @@ def make_parser(prog=None):
 parser = make_parser()
 
 
-def run_parsed(args, active_parser=parser):
+def run_parsed(args, active_parser: argparse.ArgumentParser = parser):
     """Execute ``reads`` using pre-parsed arguments."""
     configure_logging(args)
 
@@ -197,6 +198,8 @@ def run_parsed(args, active_parser=parser):
     num_reads = 0
     for read_source in read_sources:
         if args.header:
+            if out_csv_writer is None:
+                active_parser.error("Don't specify --header when outputting to bam or sam.")
             header = update_header(args, read_source.handle.header)
             for (group, i, key, value) in reads_util.flatten_header(header):
                 out_csv_writer.writerow(
