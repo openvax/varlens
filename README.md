@@ -1,4 +1,5 @@
 [![Tests](https://github.com/openvax/varlens/actions/workflows/tests.yml/badge.svg)](https://github.com/openvax/varlens/actions/workflows/tests.yml)
+[![Coverage Status](https://coveralls.io/repos/github/openvax/varlens/badge.svg?branch=master&service=github)](https://coveralls.io/github/openvax/varlens?branch=master)
 [![Documentation](https://github.com/openvax/varlens/actions/workflows/documentation.yml/badge.svg?branch=master)](https://openvax.github.io/varlens/)
 [![PyPI](https://img.shields.io/pypi/v/varlens.svg)](https://pypi.org/project/varlens/)
 
