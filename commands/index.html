@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -49,7 +49,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -521,6 +521,14 @@
 checkout: they use the test data in <code>tests/data</code>, and the effect and gene
 annotations need <code>pyensembl install --release 75 --species human</code> (GRCh37).
 Run <code>varlens &lt;subcommand&gt; --help</code> for the full option list.</p>
+<p>Read filters are combined with AND. For example, <code>--not-is-duplicate
+--min-mapping-quality 10</code> excludes duplicates and keeps mapping qualities
+of 10 or higher. Numeric bounds include their endpoints.</p>
+<p>For <code>variants</code> and <code>fusions</code>, <code>--mhc-peptide-lengths 8 --mhc-peptide-lengths 9-10</code>
+selects 8, 9 and 10. Ranges must ascend and may not overlap. Use one spelling
+per invocation. Migrate <code>--mhc-epitope-lengths</code> and the older fusion option
+<code>--peptide-lengths 8 9</code> to <code>--mhc-peptide-lengths 8,9</code>. Use <code>--mhc-alleles</code>
+in place of <code>--hla</code>.</p>
 <h2 id="varlens-variants"><code>varlens variants</code><a class="headerlink" href="#varlens-variants" title="Permanent link">&para;</a></h2>
 <p>Given variants from one or more VCF or CSV files, apply filters, add additional
 columns, and output to CSV. (Currently only CSV output is supported, not VCF.)</p>
