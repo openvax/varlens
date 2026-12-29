@@ -6,6 +6,16 @@ checkout: they use the test data in `tests/data`, and the effect and gene
 annotations need `pyensembl install --release 75 --species human` (GRCh37).
 Run `varlens <subcommand> --help` for the full option list.
 
+Read filters are combined with AND. For example, `--not-is-duplicate
+--min-mapping-quality 10` excludes duplicates and keeps mapping qualities
+of 10 or higher. Numeric bounds include their endpoints.
+
+For `variants` and `fusions`, `--mhc-peptide-lengths 8 --mhc-peptide-lengths 9-10`
+selects 8, 9 and 10. Ranges must ascend and may not overlap. Use one spelling
+per invocation. Migrate `--mhc-epitope-lengths` and the older fusion option
+`--peptide-lengths 8 9` to `--mhc-peptide-lengths 8,9`. Use `--mhc-alleles`
+in place of `--hla`.
+
 ## `varlens variants`
 
 Given variants from one or more VCF or CSV files, apply filters, add additional

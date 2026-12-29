@@ -65,6 +65,9 @@ logger = logging.getLogger(__name__)
 
 def configure_parser(parser):
     """Add ``variants`` arguments to ``parser``."""
+    parser.usage = "%(prog)s [VCF_OR_CSV ...] [--out FILE] [options]"
+    parser.description = "Combine variants and write CSV. Use --include-* options to add annotations."
+    parser.epilog = __doc__[__doc__.index("Example"):]
     add_version_arg(parser)
     add_variant_args(parser, positional=True)
 

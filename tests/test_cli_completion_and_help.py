@@ -418,3 +418,34 @@ def test_lightweight_argument_specs_match_runtime_modules() -> None:
     assert parse_mhc_predictor_names("random") == ["random"]
     with pytest.raises(argparse.ArgumentTypeError, match="Unknown predictor"):
         parse_mhc_predictor_names("definitely_not_a_predictor")
+
+
+@pytest.mark.parametrize("command", [variants, reads, allele_support])
+def test_read_filter_reference(command, monkeypatch):
+    monkeypatch.setenv("COLUMNS", "60")
+    help_text = command.parser.format_help()
+    reference = help_text.split("Flags (require or exclude)")[1].split("Example")[0]
+    for name, _, _ in iter_read_filter_specs():
+        assert reference.split().count("--" + name.replace("_", "-")) == 1
+    assert "--not-is-duplicate" in help_text
+
+
+@pytest.mark.parametrize("command", [variants, fusions])
+def test_length_parity_with_mhctools(command):
+    from mhctools.cli import add_mhc_args
+    from varlens.mhc_binding import peptide_lengths_from_args
+
+    shared = argparse.ArgumentParser()
+    add_mhc_args(shared, predictor_required=False)
+    prefix = ["example.json"] if command is fusions else []
+    flag = "--mhc-peptide-lengths"
+    for options in ([], [flag, "8", flag, "9-10"], [flag, "10,8,9"]):
+        expected = shared.parse_args(options).mhc_peptide_lengths
+        actual = command.parser.parse_args(prefix + options)
+        assert peptide_lengths_from_args(actual) == (tuple(expected) if expected else None)
+    for options in ([flag, "9-8"], [flag, "8,8"], [flag, "0"], [flag, "8-9", flag, "9"],
+                    [flag, "8", "--mhc-epitope-lengths", "9"]):
+        for parser, args in ((command.parser, prefix + options), (shared, options)):
+            with pytest.raises(SystemExit) as exc:
+                parser.parse_args(args)
+            assert exc.value.code == 2

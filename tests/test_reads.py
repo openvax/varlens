@@ -182,3 +182,15 @@ def test_reads_flag_matches_positional():
     flagged = run(["--reads", bam])
     assert positional.shape == flagged.shape
     assert cols_concat(positional, expected_cols) == cols_concat(flagged, expected_cols)
+
+
+def test_combined_read_filters_are_inclusive():
+    bam = data_path("CELSR1/bams/bam_0.bam")
+    ordinary = run([bam, "--not-is-duplicate", "--field", "mapping_quality"])
+    assert len(ordinary) == 953 - 173
+    quality = int(ordinary["mapping_quality"].iloc[0])
+    exact = run([bam, "--not-is-duplicate", "--mapping-quality", str(quality)])
+    bounded = run([bam, "--not-is-duplicate", "--min-mapping-quality", str(quality),
+                   "--max-mapping-quality", str(quality)])
+    assert len(exact) == (ordinary["mapping_quality"] == quality).sum() > 0
+    assert exact.equals(bounded)

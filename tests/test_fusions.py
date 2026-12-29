@@ -114,7 +114,7 @@ def test_fusion_cli_supports_mhctools_predictor_and_unified_hla_alias(tmp_path, 
         str(CODING), str(UNRESOLVED),
         "--mhc-predictor", "random",
         "--mhc-alleles", "HLA-A*02:01", "HLA-B*07:02",
-        "--mhc-peptide-lengths", "8-9",
+        "--mhc-peptide-lengths", "8", "--mhc-peptide-lengths", "9",
         "--out", str(out),
     ])
     result = json.loads(out.read_text())
@@ -124,7 +124,7 @@ def test_fusion_cli_supports_mhctools_predictor_and_unified_hla_alias(tmp_path, 
     assert {row["allele"] for row in coding_event["predictions"]} == {
         "HLA-A*02:01", "HLA-B*07:02"
     }
-    assert {len(row["peptide"]) for row in coding_event["predictions"]} <= {8, 9}
+    assert {len(row["peptide"]) for row in coding_event["predictions"]} == {8, 9}
     assert unresolved_event["prediction_status"] == "no_coding_products"
     assert unresolved_event["predictions"] == []
 
