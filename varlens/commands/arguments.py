@@ -22,6 +22,10 @@ or ``pyfaidx``).
 from __future__ import annotations
 
 import argparse
+import textwrap
+import warnings
+
+from .help import HelpFormatter
 from collections.abc import Iterator
 from typing import Any
 
@@ -165,12 +169,34 @@ def iter_read_filter_specs() -> Iterator[tuple[str, type[Any], str]]:
         yield ("max_%s" % prop, int, "Only reads where %s <=N" % prop)
 
 
+class ReadHelpFormatter(HelpFormatter):
+    """Group read predicates in help without hiding them from completion."""
+
+    def add_arguments(self, actions):
+        actions = list(actions)
+        if not actions or actions[0].container.title != "read filtering":
+            return super().add_arguments(actions)
+        flags = {a.dest: a.option_strings[0] for a in actions}
+        for heading, properties, patterns, suffix in (
+            ("Flags (require or exclude)", READ_BOOLEAN_PROPERTIES, ("{}", "not_{}"), ""),
+            ("Text (exact or substring)", READ_STRING_PROPERTIES, ("{}", "{}_contains"), " TEXT"),
+            ("Numbers (exact or inclusive bounds)", READ_INT_PROPERTIES, ("{}", "min_{}", "max_{}"), " N"),
+        ):
+            lines = [heading]
+            for field in properties:
+                row = "  ".join(flags[pattern.format(field)] + suffix for pattern in patterns)
+                lines.extend(textwrap.wrap(row, width=max(30, self._width - self._current_indent),
+                                           break_on_hyphens=False, subsequent_indent="  "))
+            self.add_text("\n".join(lines))
+
+
 def add_read_args(parser: argparse.ArgumentParser, positional: bool = False) -> None:
     """Extend a parser with BAM/SAM read-loading and read-filtering options.
 
     When ``positional`` is True, both optional positional BAM paths and
     ``--reads`` are accepted and combined in order.
     """
+    parser.formatter_class = ReadHelpFormatter
     group = parser.add_argument_group("read loading")
     if positional:
         group.add_argument(
@@ -209,10 +235,8 @@ def add_read_args(parser: argparse.ArgumentParser, positional: bool = False) -> 
 
     filter_group = parser.add_argument_group(
         "read filtering",
-        "A number of read filters are available. See the pysam "
-        "documentation (http://pysam.readthedocs.org/en/latest/api.html) "
-        "for details on what these fields mean. When multiple filter "
-        "options are specified, reads must match *all* filters.",
+        "Reads must match every filter. Exclude duplicates with --not-is-duplicate."
+        + ("" if positional else "\nThese filters apply to --include-read-evidence."),
     )
 
     for name, kind, message in iter_read_filter_specs():
@@ -302,17 +326,27 @@ def parse_int_list(string: str) -> list[int]:
 
     Example: ``parse_int_list("8,9,10-11") == [8, 9, 10, 11]``.
     """
-    integers: list[int] = []
-    for comma_part in string.split(","):
-        for substring in comma_part.split(" "):
-            if not substring:
-                continue
-            if "-" in substring:
-                left, right = substring.split("-", 1)
-                integers.extend(range(int(left.strip()), int(right.strip()) + 1))
-            else:
-                integers.append(int(substring.strip()))
-    return integers
+    from mhctools.cli.parsing_helpers import parse_int_list as parse_lengths
+
+    try:
+        return parse_lengths(string)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
+class CollectPeptideLengths(argparse.Action):
+    """Reject overlaps across repeated options and preserve first-seen order."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        lengths = [*(getattr(namespace, self.dest, None) or []), *values]
+        if not lengths or any(n < 1 for n in lengths) or len(lengths) != len(set(lengths)):
+            raise argparse.ArgumentError(self, "Expected distinct positive peptide lengths")
+        if option_string == "--mhc-epitope-lengths":
+            warnings.warn(
+                "--mhc-epitope-lengths is deprecated; use --mhc-peptide-lengths instead.",
+                DeprecationWarning, stacklevel=2,
+            )
+        setattr(namespace, self.dest, lengths)
 
 
 def parse_mhc_predictor_names(value: str) -> list[str]:
@@ -364,7 +398,7 @@ def add_mhc_args(
         description="Model selection and prediction options",
     )
     group.add_argument(
-        "--mhc-predictor",
+        "--predictor", "--mhc-predictor", dest="mhc_predictor",
         nargs="+",
         type=parse_mhc_predictor_names,
         required=False,
@@ -389,22 +423,21 @@ def add_mhc_args(
         help="Isolated pandas<3 Python executable for MixMHCpred or PRIME; "
         "overrides MIXMHCPRED_PYTHON without changing host dependencies.",
     )
-    group.add_argument(
-        "--mhc-peptide-lengths",
-        type=parse_int_list,
-        help="Peptide lengths to predict, e.g. '9' or '8-11' or '8,9,10'. "
-        "Defaults to each predictor's own default lengths, which are "
-        "narrower than the lengths it supports (the NetMHC family "
-        "defaults to 9 alone).",
+    lengths = group.add_mutually_exclusive_group()
+    lengths.add_argument(
+        "--mhc-peptide-lengths", metavar="LENGTHS",
+        type=parse_int_list, action=CollectPeptideLengths,
+        help="Distinct lengths or ascending ranges, e.g. 8,9,10-12. Repeat to add lengths. "
+        "Omit to use the predictor defaults.",
     )
-    group.add_argument(
-        "--mhc-epitope-lengths",
-        type=parse_int_list,
+    lengths.add_argument(
+        "--mhc-epitope-lengths", metavar="LENGTHS",
+        type=parse_int_list, action=CollectPeptideLengths,
         help="Deprecated name for --mhc-peptide-lengths",
     )
     group.add_argument(
         "--mhc-alleles-file",
-        help="File with one HLA allele per line",
+        help="One allele per line for the entire run. For per-donor typing in variants, use --hla-file.",
     )
     group.add_argument(
         "--mhc-alleles",
@@ -429,8 +462,8 @@ def add_mhc_args(
         ),
     )
     if include_peptide_lengths_alias:
-        group.add_argument(
-            "--peptide-lengths",
+        lengths.add_argument(
+            "--peptide-lengths", action=CollectPeptideLengths,
             nargs="+",
             type=int,
             default=None,

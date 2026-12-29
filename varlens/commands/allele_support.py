@@ -52,6 +52,9 @@ logger = logging.getLogger(__name__)
 
 def configure_parser(parser):
     """Add ``allele-support`` arguments to ``parser``."""
+    parser.usage = "%(prog)s [BAM ...] [--locus REGION ...] [--out FILE] [options]"
+    parser.description = "Count reads per allele and site. Output uses zero-based, half-open coordinates."
+    parser.epilog = __doc__[__doc__.index("Example"):]
     add_version_arg(parser)
     group = parser.add_argument_group("output arguments")
     group.add_argument(

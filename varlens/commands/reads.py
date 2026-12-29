@@ -79,6 +79,9 @@ STANDARD_FIELDS = [
 
 def configure_parser(parser):
     """Add ``reads`` arguments to ``parser``."""
+    parser.usage = "%(prog)s [BAM ...] [--locus REGION ...] [--out FILE] [options]"
+    parser.description = "Filter BAM reads by locus, variants or read properties. Write CSV or BAM."
+    parser.epilog = __doc__[__doc__.index("Example"):]
     add_version_arg(parser)
     group = parser.add_argument_group("output")
     group.add_argument(
